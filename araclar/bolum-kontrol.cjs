@@ -1,41 +1,44 @@
-// Her bölümü tüm sıralamalarla dener ve bölüm listesini denetler.
-// Zorluk = rastgele bir sıranın tutma ihtimali (bit): 1 bit → 1/2, 5 bit → 1/32.
+// Her bölümü tüm denemelerle oynar, bölüm listesini, ilerlemeyi ve günlük bulmacaları denetler.
+// Zorluk = rastgele bir denemenin tutma ihtimali (bit): 1 bit → 1/2, 5 bit → 1/32.
 const D = require('../www/logic.js');
-function* perms(a) {
-  if (a.length <= 1) { yield a; return; }
-  const seen = new Set();
-  for (let i = 0; i < a.length; i++) {
-    if (seen.has(a[i])) continue; seen.add(a[i]);
-    for (const p of perms([...a.slice(0, i), ...a.slice(i + 1)])) yield [a[i], ...p];
-  }
-}
 let hata = 0;
 const sorun = (kosul, mesaj) => { if (kosul) { hata++; console.log(`   !! ${mesaj}`); } };
 
+// Hem elle yazılan hem günlük bölümlerde geçerli kurallar.
+function ortakDenetim(b, z, cozum) {
+  sorun(!z.dogru, 'çözümü yok');
+  sorun(z.dogru === z.toplam && b.tur !== 'sira', 'her deneme doğru');
+  sorun(D.esit(b.bas, b.hedef), 'hedef başlangıçla aynı');
+  sorun(b.hedef.sayi > 9999, 'hedef sayı çok büyük');
+  sorun(Object.values(b.kurallar).some(k => /undefined/.test(k)), 'sözlükte eksik kelime');
+  sorun(b.kosullar.some(k => /undefined/.test(D.kosulMetni(k))), 'koşul metni bozuk');
+  sorun((b.tur === 'fazla') !== (b.kisiler.length > b.yer), 'fazla kişi sayısı yanlış');
+  sorun((b.tur === 'kural') !== (b.kosullar.length > 0), 'koşul eksik ya da fazla');
+  if (b.tur === 'ters') {
+    sorun(b.secenek.sayi.length < 4, 'sayı seçeneği az');
+    sorun(Object.values(b.secenek).flat().includes(undefined), 'boş seçenek');
+  }
+  if (cozum) sorun(b.kosullar.some(k => D.kosulBozuk(k, cozum, b.yer)), 'yazılı çözüm koşula uymuyor');
+}
+
 let onceki = null;
-const ortalama = {};
+const zorluklar = {}, turler = {};
 D.BOLUMLER.forEach((ham, i) => {
   const b = D.bolum(i);
-  let toplam = 0, dogru = 0;
-  for (const p of perms(b.kisiler)) {
-    toplam++;
-    if (D.esit(D.fisilda(b.bas, p).at(-1), b.hedef)) dogru++;
-  }
-  const bit = Math.log2(toplam / dogru);
-  (ortalama[ham.sinif] ||= []).push(bit);
-  if (ham.sinif !== onceki?.sinif) console.log(`\n${b.sinif?.ad} — ${b.sinif?.yer}`);
-  console.log(`${String(b.no).padStart(2)}. ${b.baslik.padEnd(24)} ${D.yazi(b.bas).padEnd(26)} → ${D.yazi(b.hedef).padEnd(30)} çözüm ${dogru}/${toplam}, zorluk ${bit.toFixed(1)}`);
-
-  sorun(D.esit(b.bas, b.hedef), 'hedef başlangıçla aynı');
+  const z = D.zorluk(b);
+  if (ham.sinif !== D.BOLUMLER[i - 1]?.sinif) { console.log(`\n${b.sinif?.ad} — ${b.sinif?.yer}`); onceki = null; }
+  console.log(`${String(b.no).padStart(2)}. ${b.baslik.padEnd(24)} ${(D.TURLER[b.tur].kisa || '').padEnd(5)} ${D.yazi(b.bas).padEnd(26)} → ${D.yazi(b.hedef).padEnd(30)} çözüm ${z.dogru}/${z.toplam}, zorluk ${z.bit.toFixed(1)}`);
+  turler[b.tur] = (turler[b.tur] || 0) + 1;
+  ortakDenetim(b, z, ham.cozum);
   sorun(!b.sinif, `bilinmeyen sınıf: ${ham.sinif}`);
   sorun(!ham.id || !b.baslik || !b.hikaye || !b.son, 'kimlik ya da hikâye metni eksik');
-  sorun(b.hedef.sayi > 9999, 'hedef sayı çok büyük');
   sorun(b.yeniler.length > 2, `aynı anda ${b.yeniler.length} yeni karakter`);
-  sorun(Object.values(b.kurallar).some(k => /undefined/.test(k)), 'sözlükte eksik kelime');
-  const ayni = onceki && onceki.sinif === ham.sinif && onceki.kisi === b.kisiler.length;
-  sorun(ayni && i > 1 && bit < onceki.bit - 1e-9, 'öncekinden daha kolay');
-  sorun(onceki && onceki.sinif === ham.sinif && b.kisiler.length < onceki.kisi, 'öncekinden daha az kişi');
-  onceki = { sinif: ham.sinif, bit, kisi: b.kisiler.length };
+  // Tersine bölümün zorluğu aynı ölçekte değil, sıralamaya katılmaz.
+  if (b.tur === 'ters') return;
+  (zorluklar[ham.sinif] ||= []).push(z.bit);
+  sorun(onceki && b.kisiler.length < onceki.kisi, 'öncekinden daha az kişi');
+  sorun(onceki && b.kisiler.length === onceki.kisi && z.bit < onceki.bit - 1e-9, 'öncekinden daha kolay');
+  onceki = { kisi: b.kisiler.length, bit: z.bit };
 });
 
 console.log('\nGenel');
@@ -43,7 +46,7 @@ const idler = D.BOLUMLER.map(b => b.id);
 sorun(new Set(idler).size !== idler.length, 'tekrar eden kimlik var');
 const siniflar = D.BOLUMLER.map(b => D.SINIFLAR.findIndex(s => s.id === b.sinif));
 sorun(siniflar.some((s, i) => i && s < siniflar[i - 1]), 'sınıflar sıralı değil');
-const ort = D.SINIFLAR.map(s => ortalama[s.id].reduce((a, b) => a + b) / ortalama[s.id].length);
+const ort = D.SINIFLAR.map(s => zorluklar[s.id].reduce((a, b) => a + b) / zorluklar[s.id].length);
 sorun(ort.some((o, i) => i && o <= ort[i - 1]), 'sınıf ortalamaları artmıyor');
 const kullanilan = new Set(D.BOLUMLER.flatMap(b => b.cozum));
 for (const k of Object.keys(D.KARAKTERLER)) sorun(!kullanilan.has(k), `hiç kullanılmayan karakter: ${k}`);
@@ -60,8 +63,32 @@ sorun(D.bolumAcik(ortaBas, ilk(D.GEREKEN - 1)), 'Orta erken açılıyor');
 sorun(!D.bolumAcik(ortaBas, ilk(D.GEREKEN)), 'Orta açılmıyor');
 const eski = D.kayitYukselt({ yildiz: { 0: 3, 4: 2, 11: 1 } }).yildiz;
 sorun(JSON.stringify(eski) !== '{"kedi":3,"balon":2,"salon":1}', 'eski kayıt yanlış taşınıyor');
-sorun(JSON.stringify(D.kayitYukselt({ yildiz: eski }).yildiz) !== JSON.stringify(eski), 'yeni kayıt bozuluyor');
+const guncel = { yildiz: eski, gunluk: { '2026-12-23': 2 } };
+sorun(JSON.stringify(D.kayitYukselt(guncel)) !== JSON.stringify(guncel), 'yeni kayıt bozuluyor');
+const g = { '2026-12-31': 1, '2027-01-01': 3, '2027-01-02': 1 };
+sorun(D.seri(g, '2027-01-02') !== 3 || D.seri(g, '2027-01-03') !== 3 || D.seri(g, '2027-01-04') !== 0, 'gün serisi yanlış');
 
-console.log(`${idler.length} bölüm, ${kullanilan.size} karakter, ortalama zorluk: ${ort.map(o => o.toFixed(1)).join(' < ')}`);
+// Günün dedikodusu: iki yıl boyunca her gün.
+let kod = '2028-12-31', enUzun = 0, farkli = new Set(), aralikDisi = 0;
+for (let i = 0; i < 740; i++, kod = D.oncekiGun(kod)) {
+  const t = performance.now();
+  const b = D.gunluk(kod);
+  enUzun = Math.max(enUzun, performance.now() - t);
+  const once = hata;
+  sorun(!b.bas, 'üretilemedi');
+  if (b.bas) {
+    const z = D.zorluk(b);
+    ortakDenetim(b, z);
+    if (z.bit < 1) aralikDisi++;
+    farkli.add(D.yazi(b.bas) + D.yazi(b.hedef) + b.kisiler);
+  }
+  sorun(i % 50 === 0 && JSON.stringify(b) !== JSON.stringify(D.gunluk(kod)), 'aynı gün farklı bulmaca verdi');
+  if (hata > once) console.log(`      (gün: ${kod})`);
+}
+sorun(farkli.size < 735, 'günlük bulmacalar tekrar ediyor');
+sorun(aralikDisi, `${aralikDisi} günlük bulmaca fazla kolay`);
+
+console.log(`${idler.length} bölüm (${Object.entries(turler).map(([t, n]) => `${t} ${n}`).join(', ')}), ${kullanilan.size} karakter, ortalama zorluk: ${ort.map(o => o.toFixed(1)).join(' < ')}`);
+console.log(`740 günlük bulmaca, ${farkli.size} farklı, en uzun üretim ${enUzun.toFixed(0)} ms`);
 console.log(hata ? `${hata} sorun var` : 'Sorun yok');
 process.exit(hata ? 1 : 0);
