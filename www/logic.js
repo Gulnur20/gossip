@@ -609,7 +609,7 @@
 
   function gunluk(kod) {
     const gun = GUNLER[gunTarihi(kod).getDay()];
-    const r = rastgele(`dedikodu ${kod}`);
+    const r = rastgele(`dedikodu 2 ${kod}`);
     const sec = d => d[Math.floor(r() * d.length)];
     const karistir = d => {
       d = d.slice();
