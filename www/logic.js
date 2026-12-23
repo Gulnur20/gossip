@@ -662,6 +662,23 @@
     return sinifAcik(b.sinif, yildiz) && sinifBolumleri(b.sinif).find(j => !yildiz[BOLUMLER[j].id]) === i;
   }
 
+  // Paylaşılacak yazı. Çözümü ele vermez: kazanınca sıra, tersine bölümde ilk cümle yazılmaz.
+  // adimlar: [{ ad, c }], ilki fısıldanan cümle.
+  function paylasimMetni(b, baslik, { adimlar, kazandi, yildiz, deneme, yardim }) {
+    const son = `"${yazi(adimlar.at(-1).c)}"`;
+    const ust = `Dedikodu · ${baslik}`;
+    if (!kazandi) {
+      return [ust, '', `Kasabaya "${yazi(b.hedef)}" diye yayılacaktı.`, 'Bakın ne oldu:', '',
+        ...adimlar.map(x => `${x.ad}: ${yazi(x.c)}`), '', `Muhtar ${son} diye ilan etti.`].join('\n');
+    }
+    const nasil = `${deneme} denemede${yardim ? `, ${yardim} ipucuyla` : ''} çözdüm`;
+    return [`${ust} ${'★'.repeat(yildiz)}${'☆'.repeat(3 - yildiz)}`, '',
+      ...(b.tur === 'ters'
+        ? [`Muhtar ${son} diye ilan etti.`, 'İlk fısıldanan neydi?']
+        : [`Fısıldanan: "${yazi(b.bas)}"`, `Muhtarın duyduğu: ${son}`, `Arada ${b.yer} kişi vardı.`]),
+      '', `${nasil}. Sen de dene!`].join('\n');
+  }
+
   // Kasaba defteri: çözülen bölümlerde geçen herkes tanıdıktır. Tanışma sırasıyla döner.
   function defter(yildiz) {
     const ilk = new Map(), tanidik = new Set();
@@ -685,7 +702,7 @@
   const api = {
     KARAKTERLER, SINIFLAR, GEREKEN, BOLUMLER, ZIT, OLUMSUZ, BENZER, BUYUK, ADLAR,
     TURLER, fisilda, kur, bolum, yazi, esit, cumle, kosulMetni, kosulBozuk, siralamalar, zorluk,
-    gunKodu, gunTarihi, oncekiGun, gunluk, seri, hatirlatmalar, defter, sinifBolumleri, cozulen, sinifAcik, bolumAcik, kayitYukselt,
+    gunKodu, gunTarihi, oncekiGun, gunluk, seri, hatirlatmalar, defter, paylasimMetni, sinifBolumleri, cozulen, sinifAcik, bolumAcik, kayitYukselt,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Dedikodu = api;

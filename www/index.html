@@ -181,6 +181,7 @@ button.kisi:active{transform:scale(.98)}
 .turler dd{margin:0}
 .pencere{max-height:100%;overflow:auto}
 .pencere .btn{width:100%;margin-top:8px}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pencere .btn.ikinci{background:#eadfcb}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -470,6 +471,20 @@ async function ayarDegisti(e) {
     if (!$('ayarNot')) return;
     $('saatSatiri').hidden = !kayit.hatirlat;
     $('ayarNot').textContent = oldu ? '' : 'Bildirim izni kapalı. Telefonun ayarlarından Dedikodu için bildirimlere izin ver.';
+  }
+}
+
+// ---------- Paylaşma ----------
+let paylasim = '';
+async function paylas() {
+  const Paylas = window.Capacitor?.Plugins?.Share;
+  try {
+    if (Paylas) await Paylas.share({ text: paylasim, dialogTitle: 'Dedikoduyu yay' });
+    else if (navigator.share) await navigator.share({ text: paylasim });
+    else { await navigator.clipboard.writeText(paylasim); bildir('Kopyalandı, istediğin yere yapıştır.'); }
+  } catch (e) {
+    // Paylaşma penceresini kapatmak hata sayılmaz.
+    if (!/cancel|abort/i.test(`${e?.name} ${e?.message}`)) bildir('Paylaşılamadı.');
   }
 }
 
@@ -767,12 +782,17 @@ function bildir(yazi) {
 function sonuc(son) {
   const kazandi = D.esit(son, b.hedef);
   const p = $('pencere');
+  const paylasimKur = yildiz => {
+    const baslik = durum.gun ? `Günün dedikodusu, ${D.gunTarihi(durum.gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : `Bölüm ${b.no}: ${b.baslik}`;
+    paylasim = D.paylasimMetni(b, baslik, { adimlar: sonAdimlar, kazandi, yildiz, deneme: durum.deneme, yardim: durum.yardim });
+  };
   if (kazandi) {
     const y = Math.min(enFazla(), durum.deneme === 1 ? 3 : durum.deneme <= 3 ? 2 : 1);
     const acikti = D.SINIFLAR.filter(s => D.sinifAcik(s.id, kayit.yildiz));
     const tanidik = D.defter(kayit.yildiz).filter(x => x.tanidik).length;
     const defter = durum.gun ? kayit.gunluk : kayit.yildiz;
     defter[b.id] = Math.max(defter[b.id] || 0, y);
+    paylasimKur(y);
     kaydet();
     cal('kazan');
     if (durum.gun) hatirlatmaKur();
@@ -791,16 +811,17 @@ function sonuc(son) {
       ${hepsi ? '<p><b>Bütün hikâyeleri çözdün!</b></p>' : ''}
       ${sonrakiVar ? '<button class="btn ana" id="sonraki">Sonraki bölüm</button>' : ''}
       ${durum.gun && Bildirim && !kayit.hatirlat ? '<button class="btn ana" id="hatirlat">Yarın hatırlat</button>' : ''}
-      <button class="btn ikinci" id="menuye">Bölümler</button>`;
+      <div class="ikili"><button class="btn ikinci" id="paylas">Paylaş</button><button class="btn ikinci" id="menuye">Bölümler</button></div>`;
     navigator.vibrate?.([30, 40, 60]);
   } else {
     cal('kaybet');
+    paylasimKur(0);
     p.innerHTML = `<h2>Eyvah!</h2>
       <p>Muhtar bütün kasabaya şunu ilan etti:</p>
       <div class="c">${cumleHTML(son, null, b.hedef)}</div>
       <p>Hedef: <b>${esc(D.yazi(b.hedef))}</b></p>
       <button class="btn ana" id="tekrar">${tersMi() ? 'Cümleyi değiştir' : 'Sırayı değiştir'}</button>
-      <button class="btn ikinci" id="menuye">Bölümler</button>`;
+      <div class="ikili"><button class="btn ikinci" id="paylas">Paylaş</button><button class="btn ikinci" id="menuye">Bölümler</button></div>`;
     navigator.vibrate?.(120);
   }
   perdeAc();
@@ -873,6 +894,7 @@ $('pencere').addEventListener('click', e => {
   const id = e.target.closest('button')?.id;
   if (!id) return;
   if (id === 'tekrar') return tekrarKur();
+  if (id === 'paylas') return void paylas();
   if (id === 'hatirlat') {
     e.target.disabled = true;
     hatirlatmaAyarla(true).then(oldu => {

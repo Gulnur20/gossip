@@ -78,6 +78,16 @@ sorun(hat('19:00', {}).length !== 7 || hat('19:00', {})[6] !== '2027-01-03', 'ha
 sorun(hat('09:00', {})[0] !== '2026-12-29', 'geçmiş saate hatırlatma kuruluyor');
 sorun(hat('19:00', { '2026-12-28': 3 })[0] !== '2026-12-29', 'çözülmüş güne hatırlatma kuruluyor');
 
+// Paylaşım yazısı çözümü ele vermemeli.
+D.BOLUMLER.forEach((ham, i) => {
+  const b = D.bolum(i);
+  const adimlar = D.fisilda(b.bas, ham.cozum).map((c, s) => ({ c, ad: s ? D.KARAKTERLER[ham.cozum[s - 1]].ad : 'Fısıldanan' }));
+  const metin = D.paylasimMetni(b, 'x', { adimlar, kazandi: true, yildiz: 2, deneme: 2, yardim: 1 });
+  sorun(/undefined/.test(metin), `${b.id}: paylaşım yazısı bozuk`);
+  sorun(ham.cozum.some(k => metin.includes(D.KARAKTERLER[k].ad)), `${b.id}: paylaşım sırayı ele veriyor`);
+  sorun(b.tur === 'ters' && metin.includes(D.yazi(b.bas)), `${b.id}: paylaşım ilk cümleyi ele veriyor`);
+});
+
 // Günün dedikodusu: iki yıl boyunca her gün.
 let kod = '2028-12-31', enUzun = 0, farkli = new Set(), aralikDisi = 0;
 for (let i = 0; i < 740; i++, kod = D.oncekiGun(kod)) {
