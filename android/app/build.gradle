@@ -7,6 +7,13 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Kalıcı imza proje dışında durur (araclar/imza-olustur.ps1). Yoksa yalnızca deneme sürümü derlenir.
+def imzaAyari = file(findProperty('imzaAyari') ?: "${System.getProperty('user.home')}/.dedikodu-imza/imza.properties")
+def imza = new Properties()
+if (imzaAyari.exists()) {
+    imzaAyari.withInputStream { imza.load(it) }
+}
+
 android {
     namespace = "com.gulnur20.dedikodu"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +29,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (!imza.isEmpty()) {
+            kalici {
+                storeFile new File(imzaAyari.parentFile, imza['anahtar'])
+                storePassword imza['sifre']
+                keyAlias imza['takmaAd']
+                keyPassword imza['sifre']
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.findByName('kalici')
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

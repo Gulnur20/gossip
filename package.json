@@ -7,7 +7,9 @@
     "kontrol": "node araclar/bolum-kontrol.cjs",
     "fontlar": "node araclar/fontlari-kopyala.cjs",
     "esitle": "npx cap sync android",
-    "apk": "npx cap sync android && cd android && gradlew.bat assembleDebug"
+    "imza": "powershell -NoProfile -ExecutionPolicy Bypass -File araclar/imza-olustur.ps1",
+    "apk": "npx cap sync android && cd android && gradlew.bat assembleRelease",
+    "apk-deneme": "npx cap sync android && cd android && gradlew.bat assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",

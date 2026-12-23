@@ -1,2 +1,8 @@
 node_modules/
 *.apk
+*.aab
+
+# İmza anahtarı ve şifresi asla depoya girmesin
+*.jks
+*.keystore
+imza.properties
