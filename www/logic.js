@@ -3,21 +3,47 @@
 (function (root) {
   // Cümle: { kim, sayi, nesne, fiil }  →  "Ali 1 kedi buldu"
 
-  const ZIT = {
-    buldu: 'kaybetti', kaybetti: 'buldu',
-    aldı: 'sattı', sattı: 'aldı',
-    yakaladı: 'kaçırdı', kaçırdı: 'yakaladı',
-    pişirdi: 'yaktı', yaktı: 'pişirdi',
+  // [a, b] çiftlerinden iki yönlü sözlük kurar.
+  const ikiYonlu = ciftler => Object.fromEntries(ciftler.flatMap(([a, b]) => [[a, b], [b, a]]));
+
+  const OLUMSUZ = {
+    buldu: 'bulmadı', kaybetti: 'kaybetmedi',
+    aldı: 'almadı', sattı: 'satmadı',
+    yakaladı: 'yakalamadı', kaçırdı: 'kaçırmadı',
+    pişirdi: 'pişirmedi', yaktı: 'yakmadı',
+    topladı: 'toplamadı', dağıttı: 'dağıtmadı',
+    sakladı: 'saklamadı', gösterdi: 'göstermedi',
+    açtı: 'açmadı', kapattı: 'kapatmadı',
+    kurdu: 'kurmadı', bozdu: 'bozmadı',
+    doldurdu: 'doldurmadı', boşalttı: 'boşaltmadı',
   };
 
-  const BENZER = {
-    kedi: 'keçi', keçi: 'kedi',
-    ayı: 'arı', arı: 'ayı',
-    simit: 'kibrit', kibrit: 'simit',
-    balon: 'salon', salon: 'balon',
-    kek: 'kel', kel: 'kek',
-    tavuk: 'tavus', tavus: 'tavuk',
+  const FIIL_CIFTLERI = [
+    ['buldu', 'kaybetti'], ['aldı', 'sattı'], ['yakaladı', 'kaçırdı'],
+    ['pişirdi', 'yaktı'], ['topladı', 'dağıttı'], ['sakladı', 'gösterdi'],
+    ['açtı', 'kapattı'], ['kurdu', 'bozdu'], ['doldurdu', 'boşalttı'],
+  ];
+  // Olumsuz fiillerin de tersi var: bulmadı ↔ kaybetmedi
+  const ZIT = ikiYonlu([...FIIL_CIFTLERI, ...FIIL_CIFTLERI.map(([a, b]) => [OLUMSUZ[a], OLUMSUZ[b]])]);
+
+  const BENZER = ikiYonlu([
+    ['kedi', 'keçi'], ['ayı', 'arı'], ['simit', 'kibrit'], ['balon', 'salon'],
+    ['kek', 'kel'], ['tavuk', 'tavus'], ['kaz', 'saz'], ['davul', 'bavul'],
+    ['çorba', 'torba'], ['elma', 'elmas'], ['kutu', 'kuzu'], ['pide', 'fide'],
+    ['fil', 'pil'], ['koyun', 'oyun'],
+  ]);
+
+  const BUYUK = {
+    kedi: 'aslan', keçi: 'deve', ayı: 'mamut', arı: 'ejderha',
+    davul: 'orkestra', bavul: 'konteyner', elma: 'karpuz', elmas: 'hazine',
+    kutu: 'sandık', kuzu: 'boğa', koyun: 'sürü', oyun: 'festival',
   };
+
+  const ADLAR = ikiYonlu([
+    ['Ali', 'Veli'], ['Ayşe', 'Neşe'], ['Can', 'Canan'], ['Selin', 'Selim'],
+    ['Deniz', 'Cengiz'], ['Mert', 'Merve'], ['Burak', 'Buket'],
+    ['Elif', 'Latif'], ['Zeynep', 'Zeki'], ['Kader', 'Kadir'],
+  ]);
 
   const tersOku = n => parseInt(String(n).split('').reverse().join(''), 10);
 
@@ -33,15 +59,15 @@
       replik: 'O kadar da değil…',
       bozar: c => ({ ...c, sayi: Math.max(0, c.sayi - 1) }),
     },
-    tersci: {
-      ad: 'Tersçi Tarık', kural: 'Fiili tersine çevirir',
-      replik: 'Bence tam tersi!',
-      bozar: c => ({ ...c, fiil: ZIT[c.fiil] || c.fiil }),
+    comert: {
+      ad: 'Cömert Cansu', kural: 'Sayıya 3 ekler',
+      replik: 'Üç de benden olsun!',
+      bozar: c => ({ ...c, sayi: c.sayi + 3 }),
     },
-    sagir: {
-      ad: 'Sağır Sabri', kural: 'Nesneyi benzer sesli kelimeyle karıştırır',
-      replik: 'Ne dedin? Keçi mi?',
-      bozar: c => ({ ...c, nesne: BENZER[c.nesne] || c.nesne }),
+    ikizci: {
+      ad: 'İkizci İkbal', kural: 'Sayıyı ikiye katlar',
+      replik: 'Bir o kadar daha var!',
+      bozar: c => ({ ...c, sayi: c.sayi * 2 }),
     },
     yarimci: {
       ad: 'Yarımcı Yasemin', kural: 'Sayıyı yarıya böler (küsurat atılır)',
@@ -53,33 +79,235 @@
       replik: 'Ben öyle okudum!',
       bozar: c => ({ ...c, sayi: tersOku(c.sayi) }),
     },
+    unutkan: {
+      ad: 'Unutkan Ufuk', kural: 'Sayının son rakamını unutur (47 → 4, 6 → 0)',
+      replik: 'Sonu neydi yahu?',
+      bozar: c => ({ ...c, sayi: Math.floor(c.sayi / 10) }),
+    },
+    yuvarlak: {
+      ad: 'Yuvarlayan Yusuf', kural: 'Sayıyı en yakın onluğa yuvarlar (14 → 10, 15 → 20)',
+      replik: 'Yuvarlak hesap yapalım.',
+      bozar: c => ({ ...c, sayi: Math.floor((c.sayi + 5) / 10) * 10 }),
+    },
+    tersci: {
+      ad: 'Tersçi Tarık', kural: 'Fiili tersine çevirir', ornek: 'fiil',
+      replik: 'Bence tam tersi!',
+      bozar: c => ({ ...c, fiil: ZIT[c.fiil] || c.fiil }),
+    },
+    kararsiz: {
+      ad: 'Kararsız Kerem', kural: 'Sayı tekse fiili tersine çevirir', ornek: 'fiil',
+      replik: 'Öyle miydi, böyle miydi?',
+      bozar: c => (c.sayi % 2 ? { ...c, fiil: ZIT[c.fiil] || c.fiil } : c),
+    },
+    supheci: {
+      ad: 'Şüpheci Şule', kural: 'Sayı 20 veya fazlaysa inanmaz, fiili olumsuz yapar', ornek: 'olumsuz',
+      replik: 'Yok canım, olmamıştır.',
+      bozar: c => (c.sayi >= 20 ? { ...c, fiil: OLUMSUZ[c.fiil] || c.fiil } : c),
+    },
+    sagir: {
+      ad: 'Sağır Sabri', kural: 'Nesneyi benzer sesli kelimeyle karıştırır', ornek: 'benzer',
+      replik: 'Ne dedin? Duyamadım!',
+      bozar: c => ({ ...c, nesne: BENZER[c.nesne] || c.nesne }),
+    },
+    hayalci: {
+      ad: 'Hayalci Hale', kural: 'Nesneyi büyütür', ornek: 'buyuk',
+      replik: 'Gözümde canlandı bile!',
+      bozar: c => ({ ...c, nesne: BUYUK[c.nesne] || c.nesne }),
+    },
     kiskanc: {
       ad: 'Kıskanç Kader', kural: 'Sayı 10 veya fazlaysa, olayı kendine mal eder (isim Kader olur)',
-      replik: 'Asıl ben buldum!',
+      replik: 'Asıl o bendim!',
       bozar: c => (c.sayi >= 10 ? { ...c, kim: 'Kader' } : c),
+    },
+    dalgin: {
+      ad: 'Dalgın Davut', kural: 'İsmi benzeriyle karıştırır', ornek: 'ad',
+      replik: 'Adı dilimin ucunda…',
+      bozar: c => ({ ...c, kim: ADLAR[c.kim] || c.kim }),
     },
   };
 
+  // Zorluk sınıfları, kolaydan zora.
+  const SINIFLAR = [
+    { id: 'kolay', ad: 'Kolay', yer: 'Mahalle Kahvesi' },
+    { id: 'orta', ad: 'Orta', yer: 'Pazar Yeri' },
+    { id: 'zor', ad: 'Zor', yer: 'Düğün Meydanı' },
+    { id: 'cokzor', ad: 'Çok Zor', yer: 'Muhtarlık' },
+  ];
+  // Bir sınıfta bu kadar bölüm çözülünce sıradaki sınıf açılır.
+  const GEREKEN = 7;
+
   // Her bölümde çözüm sırası yazılı; hedef cümle bu sıradan hesaplanır,
   // böylece her bölümün en az bir çözümü olduğu garantidir.
+  // Sıra kolaydan zora: araclar/bolum-kontrol.cjs bunu ölçerek denetler.
+  // `id` kayıtlı yıldızların anahtarıdır, değiştirme.
   const BOLUMLER = [
-    { bas: ['Ali', 1, 'kedi', 'buldu'], cozum: ['abartan', 'tersci'],
+    { id: 'kedi', sinif: 'kolay', baslik: 'Bahçedeki Kedi',
+      hikaye: 'Ali bahçede minicik bir kedi buldu. Haber kahveye varana kadar kim bilir ne olur?',
+      son: 'Ali şaşkın: kedi hâlâ kucağında, mırlıyor.',
+      bas: ['Ali', 1, 'kedi', 'buldu'], cozum: ['abartan', 'tersci'],
       ipucu: 'Kişilere dokunup sıraya koy, sonra Fısılda!' },
-    { bas: ['Ali', 2, 'kedi', 'buldu'], cozum: ['cimri', 'abartan'],
+    { id: 'iki-kedi', sinif: 'kolay', baslik: 'Kedinin Kardeşi',
+      hikaye: 'Meğer kedinin bir de kardeşi varmış. Kahvede sayılar havada uçuşuyor.',
+      son: 'Mahallede kedi maması tükendi.',
+      bas: ['Ali', 2, 'kedi', 'buldu'], cozum: ['cimri', 'abartan'],
       ipucu: 'Sıra önemli: önce çıkarmak ile önce çarpmak aynı değil.' },
-    { bas: ['Ali', 1, 'kedi', 'buldu'], cozum: ['abartan', 'cimri', 'tersci'] },
-    { bas: ['Zeynep', 5, 'simit', 'aldı'], cozum: ['cimri', 'yarimci', 'sagir'],
+    { id: 'elma', sinif: 'kolay', baslik: 'Cömert Komşu',
+      hikaye: 'Elif bahçeden birkaç elma topladı. Cansu duyunca eli boş kalmasına gönlü razı olmadı.',
+      son: 'Bütün sokağa elma kompostosu yapıldı.',
+      bas: ['Elif', 3, 'elma', 'topladı'], cozum: ['comert', 'abartan'] },
+    { id: 'kedi-kacti', sinif: 'kolay', baslik: 'Kedi Nerede?',
+      hikaye: 'Kedi bu sabah ortada yok. Kahvedekiler olayı çoktan çözmüş bile.',
+      son: 'Kedi sobanın arkasında uyuyormuş.',
+      bas: ['Ali', 1, 'kedi', 'buldu'], cozum: ['abartan', 'cimri', 'tersci'] },
+    { id: 'simit', sinif: 'kolay', baslik: 'Sıcak Simit',
+      hikaye: 'Zeynep fırından simit aldı. Sabri karşı kaldırımdan izliyordu.',
+      son: 'Fırıncı artık kibrit de satıyor.',
+      bas: ['Zeynep', 5, 'simit', 'aldı'], cozum: ['cimri', 'yarimci', 'sagir'],
       ipucu: 'Yasemin küsuratı atar: 5\'in yarısı 2.' },
-    { bas: ['Mert', 12, 'balon', 'buldu'], cozum: ['abartan', 'cimri', 'aynaci'] },
-    { bas: ['Ali', 3, 'ayı', 'yakaladı'], cozum: ['cimri', 'abartan', 'kiskanc', 'tersci'],
+    { id: 'kuzu', sinif: 'kolay', baslik: 'İkiz Kuzular',
+      hikaye: 'Veli çayırda kuzular buldu. İkbal her şeyi çift görüyor.',
+      son: 'Kuzular çobanı buldu, çoban Veli\'yi.',
+      bas: ['Veli', 4, 'kuzu', 'buldu'], cozum: ['ikizci', 'cimri', 'sagir'] },
+    { id: 'davul', sinif: 'kolay', baslik: 'Adı Neydi?',
+      hikaye: 'Ali ramazan için davul aldı. Davut haberi biliyor da ismi hatırlamıyor.',
+      son: 'O gece kimse uyuyamadı.',
+      bas: ['Ali', 5, 'davul', 'aldı'], cozum: ['dalgin', 'comert', 'ikizci'] },
+    { id: 'aslan', sinif: 'kolay', baslik: 'Hayal Bu Ya',
+      hikaye: 'Zeynep kapıda kedi buldu. Hale anlatınca herkes evine kaçtı.',
+      son: 'Belediye aslan kafesi siparişini iptal etti.',
+      bas: ['Zeynep', 2, 'kedi', 'buldu'], cozum: ['sagir', 'hayalci', 'comert'] },
+    { id: 'corba', sinif: 'kolay', baslik: 'Çorba Kaynıyor',
+      hikaye: 'Selin kahveye tencere tencere çorba pişirdi. Kokusu haberden önce yayıldı.',
+      son: 'Kahvede kaşık kalmadı.',
+      bas: ['Selin', 7, 'çorba', 'pişirdi'], cozum: ['yarimci', 'comert', 'tersci'] },
+    { id: 'balon', sinif: 'kolay', baslik: 'Uçan Balonlar',
+      hikaye: 'Mert parkta sahipsiz balonlar buldu. Kasaba şenlik var sandı.',
+      son: 'Çocuklar hâlâ balon kuyruğunda.',
+      bas: ['Mert', 12, 'balon', 'buldu'], cozum: ['abartan', 'cimri', 'aynaci'] },
+    { id: 'bavul', sinif: 'orta', baslik: 'Kayıp Bavul',
+      hikaye: 'Deniz otogarda bavul kaybetti. Pazarda bavuldan başka her şey konuşuluyor.',
+      son: 'Bavuldan bir tek çorap teki çıktı.',
+      ipucu: 'Kerem sadece tek sayılarda fikir değiştirir.',
+      bas: ['Deniz', 3, 'bavul', 'kaybetti'], cozum: ['sagir', 'hayalci', 'kararsiz', 'abartan'] },
+    { id: 'elmas', sinif: 'orta', baslik: 'Elma mı, Elmas mı?',
+      hikaye: 'Selin tezgâhın altına elma sakladı. Kuyumcu kulak kabarttı.',
+      son: 'Kuyumcu elmayı ısırdı, dişi kırılmadı.',
+      bas: ['Selin', 8, 'elma', 'sakladı'], cozum: ['sagir', 'hayalci', 'comert', 'kararsiz'] },
+    { id: 'ayi', sinif: 'orta', baslik: 'Ormandan Gelen Haber',
+      hikaye: 'Ali ormanda ayı yakaladığını söylüyor. Kader bunu duyarsa hiç dayanamaz.',
+      son: 'Ayılar olayı yalanladı.',
+      bas: ['Ali', 3, 'ayı', 'yakaladı'], cozum: ['cimri', 'abartan', 'kiskanc', 'tersci'],
       ipucu: 'Kader sadece büyük sayıları kıskanır.' },
-    { bas: ['Elif', 4, 'kek', 'pişirdi'], cozum: ['kiskanc', 'abartan', 'yarimci', 'cimri'],
+    { id: 'kek', sinif: 'orta', baslik: 'Kek Kokusu',
+      hikaye: 'Elif kek pişirdi ve adının geçmesini istiyor. Kader ise kapıda bekliyor.',
+      son: 'Kekler bitti, tarif sır olarak kaldı.',
+      bas: ['Elif', 4, 'kek', 'pişirdi'], cozum: ['kiskanc', 'abartan', 'yarimci', 'cimri'],
       ipucu: 'Elif adını korumak istiyor. Kader ne zaman duymalı?' },
-    { bas: ['Can', 21, 'tavuk', 'sattı'], cozum: ['aynaci', 'cimri', 'kiskanc', 'abartan'] },
-    { bas: ['Ayşe', 6, 'keçi', 'buldu'], cozum: ['cimri', 'kiskanc', 'abartan', 'yarimci', 'aynaci'] },
-    { bas: ['Selin', 13, 'kibrit', 'kaçırdı'], cozum: ['aynaci', 'yarimci', 'kiskanc', 'cimri', 'abartan'] },
-    { bas: ['Burak', 7, 'arı', 'aldı'], cozum: ['abartan', 'aynaci', 'abartan', 'cimri', 'kiskanc', 'tersci'] },
-    { bas: ['Deniz', 2, 'salon', 'buldu'], cozum: ['kiskanc', 'abartan', 'cimri', 'aynaci', 'abartan', 'yarimci'] },
+    { id: 'tavuk', sinif: 'orta', baslik: 'Pazarda Tavuk Var',
+      hikaye: 'Can pazarda tavuk sattı. Tezgâhın önünde bir uğultu başladı.',
+      son: 'Tavuklar yeni sahibini hiç sevmedi.',
+      bas: ['Can', 21, 'tavuk', 'sattı'], cozum: ['aynaci', 'cimri', 'kiskanc', 'abartan'] },
+    { id: 'hesap', sinif: 'orta', baslik: 'Unutulan Hesap',
+      hikaye: 'Mert bugün iyi simit sattı. Ama veresiye defterini Ufuk tutuyor.',
+      son: 'Defter hâlâ aranıyor.',
+      bas: ['Mert', 48, 'simit', 'sattı'], cozum: ['unutkan', 'comert', 'ikizci', 'tersci'] },
+    { id: 'pide', sinif: 'orta', baslik: 'Yuvarlak Hesap',
+      hikaye: 'Ayşe pazarcılara pide pişirdi. Yusuf küsuratla uğraşmayı sevmez.',
+      son: 'Yusuf hesabı da yuvarladı, üste para aldı.',
+      bas: ['Ayşe', 17, 'pide', 'pişirdi'], cozum: ['yuvarlak', 'comert', 'yarimci', 'sagir'] },
+    { id: 'fener', sinif: 'orta', baslik: 'Akşam Pazarı',
+      hikaye: 'Veli akşam pazarı için fener açtı. Tülin fiyat etiketini aynadan okuyor.',
+      son: 'Pazar sabaha kadar kapanmadı.',
+      bas: ['Veli', 25, 'fener', 'açtı'], cozum: ['aynaci', 'yuvarlak', 'cimri', 'tersci'] },
+    { id: 'kaz', sinif: 'orta', baslik: 'Bu Kaz Kimin?',
+      hikaye: 'Can pazarda kaçan kazları yakaladı. Kahramanın kim olduğu tartışmalı.',
+      son: 'Kazlar kahramanı kovalamaya başladı.',
+      bas: ['Can', 4, 'kaz', 'yakaladı'], cozum: ['dalgin', 'ikizci', 'comert', 'kiskanc'] },
+    { id: 'oyun', sinif: 'orta', baslik: 'Köşe Başındaki Oyun',
+      hikaye: 'Burak pazarın köşesine oyun tezgâhı kurdu. Kerem kurdu mu bozdu mu, emin değil.',
+      son: 'Kerem hâlâ karar veremedi.',
+      bas: ['Burak', 6, 'oyun', 'kurdu'], cozum: ['comert', 'kararsiz', 'ikizci', 'cimri'] },
+    { id: 'orkestra', sinif: 'zor', baslik: 'Düğünün Davulu',
+      hikaye: 'Zeynep sürpriz olsun diye davul sakladı. Damadın haberi yok, yani yoktu.',
+      son: 'Damat sürprize sürpriz gibi davrandı.',
+      bas: ['Zeynep', 9, 'davul', 'sakladı'], cozum: ['ikizci', 'comert', 'supheci', 'sagir', 'hayalci'],
+      ipucu: 'Şule 20 ve üstüne inanmaz.' },
+    { id: 'festival', sinif: 'zor', baslik: 'Çocuk Köşesi',
+      hikaye: 'Elif düğünde çocuklara oyun kurdu. Hale bunu şimdiden festival ilan etti.',
+      son: 'Büyükler çocukları oyundan çıkardı.',
+      bas: ['Elif', 5, 'oyun', 'kurdu'], cozum: ['sagir', 'hayalci', 'kararsiz', 'cimri', 'abartan'] },
+    { id: 'karpuz', sinif: 'zor', baslik: 'Karpuz Kabuğu',
+      hikaye: 'Mert düğün yerinin girişinde karpuz sattı. Halay başı kabuğa bastı.',
+      son: 'Yeni halay figürü çok tuttu.',
+      bas: ['Mert', 36, 'karpuz', 'sattı'], cozum: ['comert', 'supheci', 'unutkan', 'aynaci', 'tersci'] },
+    { id: 'koyun', sinif: 'zor', baslik: 'Kayıp Koyunlar',
+      hikaye: 'Veli halay çekerken koyunları kaybetti. Sayarken uyuyakalanlar oldu.',
+      son: 'Koyunlar halayın sonundaymış.',
+      bas: ['Veli', 19, 'koyun', 'kaybetti'], cozum: ['yuvarlak', 'cimri', 'kararsiz', 'hayalci', 'ikizci'] },
+    { id: 'altin', sinif: 'zor', baslik: 'Takı Töreni',
+      hikaye: 'Ayşe takı töreninde altın dağıttı. Kimin taktığını herkes farklı hatırlıyor.',
+      son: 'Altınların yarısı çikolata çıktı.',
+      bas: ['Ayşe', 11, 'altın', 'dağıttı'], cozum: ['dalgin', 'kiskanc', 'yuvarlak', 'cimri', 'ikizci'] },
+    { id: 'kibrit', sinif: 'zor', baslik: 'Havai Fişek Gecesi',
+      hikaye: 'Selin havai fişekler için sakladığı kibritleri elinden kaçırdı.',
+      son: 'Gösteri mum ışığında yapıldı.',
+      bas: ['Selin', 13, 'kibrit', 'kaçırdı'], cozum: ['aynaci', 'yarimci', 'kiskanc', 'cimri', 'abartan'] },
+    { id: 'kazan', sinif: 'zor', baslik: 'Düğün Pilavı',
+      hikaye: 'Burak düğün için kazan doldurdu. Aşçı ile Şule aynı masada oturuyor.',
+      son: 'Pilav yetti, ayran yetmedi.',
+      bas: ['Burak', 14, 'kazan', 'doldurdu'], cozum: ['ikizci', 'supheci', 'comert', 'yarimci', 'kararsiz'] },
+    { id: 'fil', sinif: 'zor', baslik: 'Sirk Geldi',
+      hikaye: 'Can düğün eğlencesi için filleri gösterdi. Davetiyede fil yazmıyordu.',
+      son: 'Filler pastayı beğendi.',
+      bas: ['Can', 3, 'fil', 'gösterdi'], cozum: ['sagir', 'yarimci', 'abartan', 'kiskanc', 'dalgin'] },
+    { id: 'fide', sinif: 'zor', baslik: 'Nikâh Hatırası',
+      hikaye: 'Deniz nikâh hatırası olarak fide dağıttı. Misafirlerin yarısı pide bekliyordu.',
+      son: 'Bir misafir fidesini fırına verdi.',
+      bas: ['Deniz', 24, 'fide', 'dağıttı'], cozum: ['yarimci', 'supheci', 'aynaci', 'yuvarlak', 'sagir'] },
+    { id: 'keci', sinif: 'zor', baslik: 'Meydandaki Keçiler',
+      hikaye: 'Düğün sabahı Ayşe meydanda keçiler buldu. Gelin çiçeği ortada yok.',
+      son: 'Gelin çiçeğini kimin yediği anlaşıldı.',
+      bas: ['Ayşe', 6, 'keçi', 'buldu'], cozum: ['cimri', 'kiskanc', 'abartan', 'yarimci', 'aynaci'] },
+    { id: 'ejderha', sinif: 'cokzor', baslik: 'Kaçak Hayvanlar',
+      hikaye: 'Zeynep hayvanat bahçesinden ayı kaçırdı. Muhtar resmî açıklama hazırlıyor.',
+      son: 'Resmî açıklama: "Ejderha yoktur."',
+      bas: ['Zeynep', 6, 'ayı', 'kaçırdı'], cozum: ['sagir', 'hayalci', 'ikizci', 'cimri', 'supheci', 'kararsiz'] },
+    { id: 'hazine', sinif: 'cokzor', baslik: 'Define Haritası',
+      hikaye: 'Selin muhtarlığın bodrumunda elmas buldu. Kasabada kazma kürek satışı patladı.',
+      son: 'Harita eski bir su tesisatı planıymış.',
+      bas: ['Selin', 7, 'elmas', 'buldu'], cozum: ['yarimci', 'abartan', 'kiskanc', 'dalgin', 'supheci', 'hayalci'] },
+    { id: 'sandik', sinif: 'cokzor', baslik: 'Seçim Kutuları',
+      hikaye: 'Ali seçim gecesi muhtarlıkta kutu sakladı. Sonuçlar kulaktan kulağa sayılıyor.',
+      son: 'Yeniden sayımda bir kuzu üç oy aldı.',
+      bas: ['Ali', 8, 'kutu', 'sakladı'], cozum: ['sagir', 'hayalci', 'comert', 'kararsiz', 'ikizci', 'supheci'] },
+    { id: 'sir', sinif: 'cokzor', baslik: 'Muhtarın Sırrı',
+      hikaye: 'Veli yıllardır muhtarın sırlarını sakladı. Bu gece hepsi yola çıkıyor.',
+      son: 'Asıl sır: Muhtar da dedikoducuymuş.',
+      bas: ['Veli', 27, 'sır', 'sakladı'], cozum: ['kiskanc', 'dalgin', 'supheci', 'yarimci', 'yuvarlak', 'kararsiz'] },
+    { id: 'ari', sinif: 'cokzor', baslik: 'Muhtarın Balı',
+      hikaye: 'Burak muhtarlığa arı aldı. Bal hesabını herkes farklı yapıyor.',
+      son: 'Muhtar bir hafta eldivenle gezdi.',
+      bas: ['Burak', 7, 'arı', 'aldı'], cozum: ['abartan', 'aynaci', 'kararsiz', 'cimri', 'abartan', 'kiskanc'] },
+    { id: 'bando', sinif: 'cokzor', baslik: 'Belediye Bandosu',
+      hikaye: 'Burak bando için saz topladı. Provaya kimin geleceği belli değil.',
+      son: 'Bando tek şarkı biliyor, o da yarım.',
+      bas: ['Burak', 13, 'saz', 'topladı'], cozum: ['kararsiz', 'comert', 'yuvarlak', 'aynaci', 'sagir', 'kiskanc'] },
+    { id: 'pil', sinif: 'cokzor', baslik: 'Elektrikler Kesildi',
+      hikaye: 'Mert karanlıkta herkese pil dağıttı. Karanlıkta isimler de karışıyor.',
+      son: 'Işıklar gelince herkes yanlış evdeydi.',
+      bas: ['Mert', 16, 'pil', 'dağıttı'], cozum: ['yarimci', 'kiskanc', 'yuvarlak', 'comert', 'kararsiz', 'dalgin'] },
+    { id: 'yangin', sinif: 'cokzor', baslik: 'Duman Var!',
+      hikaye: 'Can muhtarlığın önünde kibrit yaktı. İtfaiye üç kere yola çıkıp geri döndü.',
+      son: 'Can sadece mangal yakmak istemişti.',
+      bas: ['Can', 12, 'kibrit', 'yaktı'], cozum: ['abartan', 'aynaci', 'kiskanc', 'kararsiz', 'cimri', 'unutkan'] },
+    { id: 'gazeteci', sinif: 'cokzor', baslik: 'Şehirden Gelen Gazeteci',
+      hikaye: 'Elif gazetecinin sorularını muhtardan sakladı. Manşet yarına yetişecek.',
+      son: 'Manşet: "Kasabada her şey normal."',
+      bas: ['Elif', 45, 'soru', 'sakladı'], cozum: ['unutkan', 'comert', 'cimri', 'ikizci', 'aynaci', 'supheci'] },
+    { id: 'salon', sinif: 'cokzor', baslik: 'Gizli Salonlar',
+      hikaye: 'Deniz eski muhtarlık binasında gizli salonlar buldu. Kasaba ayakta!',
+      son: 'Salonlardan birinden eski muhtar çıktı.',
+      bas: ['Deniz', 2, 'salon', 'buldu'], cozum: ['kiskanc', 'abartan', 'cimri', 'aynaci', 'abartan', 'yarimci'] },
   ];
 
   const cumle = ([kim, sayi, nesne, fiil]) => ({ kim, sayi, nesne, fiil });
@@ -93,16 +321,68 @@
     return adimlar;
   }
 
+  // Karakterin huyunu, bu bölümde geçebilecek kelimelerle birlikte anlatır:
+  // oyuncu "kedi"nin neye dönüşeceğini tahmin etmek zorunda kalmasın.
+  function kuralMetni(k, bas, kisiler) {
+    const K = KARAKTERLER[k];
+    const var_ = x => kisiler.includes(x);
+    const n = bas.nesne;
+    const ornekler = {
+      fiil: () => [`${bas.fiil} ↔ ${ZIT[bas.fiil]}`],
+      olumsuz: () => [`${bas.fiil} → ${OLUMSUZ[bas.fiil]}`],
+      benzer: () => [`${n} ↔ ${BENZER[n]}`],
+      buyuk: () => [n, ...(var_('sagir') ? [BENZER[n]] : [])].map(x => `${x} → ${BUYUK[x]}`),
+      ad: () => [bas.kim, ...(var_('kiskanc') ? ['Kader'] : [])].map(x => `${x} ↔ ${ADLAR[x]}`),
+    }[K.ornek];
+    return ornekler ? `${K.kural} (${ornekler().join(', ')})` : K.kural;
+  }
+
   function bolum(i) {
     const b = BOLUMLER[i];
     const bas = cumle(b.bas);
     const adimlar = fisilda(bas, b.cozum);
     // Karakterleri karıştırılmış (ama sabit) sırada ver.
     const kisiler = b.cozum.slice().sort().reverse();
-    return { no: i + 1, bas, hedef: adimlar[adimlar.length - 1], kisiler, ipucu: b.ipucu || '' };
+    const tanidik = new Set(BOLUMLER.slice(0, i).flatMap(x => x.cozum));
+    return {
+      no: i + 1, id: b.id, bas, hedef: adimlar[adimlar.length - 1], kisiler,
+      sinif: SINIFLAR.find(s => s.id === b.sinif),
+      baslik: b.baslik, hikaye: b.hikaye, son: b.son, ipucu: b.ipucu || '',
+      yeniler: [...new Set(kisiler)].filter(k => !tanidik.has(k)),
+      kurallar: Object.fromEntries(kisiler.map(k => [k, kuralMetni(k, bas, kisiler)])),
+    };
   }
 
-  const api = { KARAKTERLER, BOLUMLER, fisilda, bolum, yazi, esit, cumle };
+  // ---------- İlerleme ----------
+  const sinifBolumleri = id => BOLUMLER.map((b, i) => i).filter(i => BOLUMLER[i].sinif === id);
+  const cozulen = (id, yildiz) => sinifBolumleri(id).filter(i => yildiz[BOLUMLER[i].id]).length;
+  function sinifAcik(id, yildiz) {
+    const s = SINIFLAR.findIndex(x => x.id === id);
+    return s === 0 || cozulen(id, yildiz) > 0
+      || (sinifAcik(SINIFLAR[s - 1].id, yildiz) && cozulen(SINIFLAR[s - 1].id, yildiz) >= GEREKEN);
+  }
+  // Çözülmüş bölümler ve açık sınıftaki ilk çözülmemiş bölüm oynanabilir.
+  function bolumAcik(i, yildiz) {
+    const b = BOLUMLER[i];
+    if (!b) return false;
+    if (yildiz[b.id]) return true;
+    return sinifAcik(b.sinif, yildiz) && sinifBolumleri(b.sinif).find(j => !yildiz[BOLUMLER[j].id]) === i;
+  }
+
+  // İlk sürüm yıldızları bölüm numarasıyla tutuyordu; kimliklere taşı.
+  const ESKI_SIRA = ['kedi', 'iki-kedi', 'kedi-kacti', 'simit', 'balon', 'ayi', 'kek', 'tavuk', 'keci', 'kibrit', 'ari', 'salon'];
+  function kayitYukselt(kayit) {
+    const eski = (kayit && kayit.yildiz) || {};
+    const yildiz = {};
+    for (const [k, v] of Object.entries(eski)) yildiz[/^\d+$/.test(k) ? ESKI_SIRA[k] : k] = v;
+    delete yildiz.undefined;
+    return { ...kayit, yildiz };
+  }
+
+  const api = {
+    KARAKTERLER, SINIFLAR, GEREKEN, BOLUMLER, ZIT, OLUMSUZ, BENZER, BUYUK, ADLAR,
+    fisilda, bolum, yazi, esit, cumle, sinifBolumleri, cozulen, sinifAcik, bolumAcik, kayitYukselt,
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Dedikodu = api;
 })(typeof self !== 'undefined' ? self : this);

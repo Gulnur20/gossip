@@ -25,18 +25,29 @@ button:focus-visible{outline:3px solid var(--card);outline-offset:2px}
 .baslik{text-align:center;margin-top:-8px}
 .baslik h1{font-size:52px;color:var(--card);letter-spacing:.5px}
 .baslik p{margin:4px 0 0;color:var(--soft)}
-.izgara{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
-.bt{aspect-ratio:1;border-radius:18px;background:var(--bg2);border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:2px;min-height:64px}
+.sinif{--renk:var(--ok);margin:24px 0}
+.sinif.orta{--renk:var(--card)}
+.sinif.zor{--renk:#ff9d5c}
+.sinif.cokzor{--renk:#ff7a8a}
+.sinif header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sinif h2{font-size:26px;color:var(--renk)}
+.sinif header span{color:var(--soft);font-size:15px;flex:1}
+.sinif header b{font-size:15px}
+.sinif p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.izgara{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.bt{padding:0;border-radius:16px;background:var(--bg2);border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:2px;min-height:64px}
 .bt b{font:800 26px/1 "Baloo 2",sans-serif}
-.bt small{font-size:13px;letter-spacing:1px;color:var(--card)}
+.bt small{font-size:13px;line-height:1.3;color:var(--renk)}
 .bt.kilit{opacity:.35;cursor:default}
-.bt.siradaki{border-color:var(--card);background:#4a2a5c}
+.bt.siradaki{border-color:var(--renk);background:#4a2a5c}
 .nasil{background:var(--bg2);border-radius:18px;padding:14px 16px;color:var(--soft);font-size:15px}
 .nasil b{color:var(--ink)}
 
 /* Oyun ekranı */
 .ust{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ust h2{font-size:24px;flex:1}
+.ust h2{font-size:24px}
+.ust p{margin:0;font-size:14px;font-weight:700;color:var(--soft)}
+.hikaye{margin:0 0 12px;font-size:16px;line-height:1.4}
 .geri{width:44px;height:44px;border-radius:14px;background:var(--bg2);font-size:22px}
 .cumleler{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .kart{border-radius:18px;padding:10px 12px}
@@ -72,6 +83,7 @@ button:focus-visible{outline:3px solid var(--card);outline-offset:2px}
 .kisi .yuz,.kisi .yuz svg{width:44px;height:44px}
 .kisi b{display:block;font-size:14px;line-height:1.2}
 .kisi small{display:block;font-size:13px;line-height:1.25;color:var(--soft)}
+.kisi .yeni{display:inline-block;background:var(--ok);color:var(--cardink);border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}
 .kisi.kullanildi{opacity:.3;pointer-events:none}
 
 .alt-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center;gap:10px}
@@ -127,18 +139,19 @@ button:focus-visible{outline:3px solid var(--card);outline-offset:2px}
     <h1>Dedikodu</h1>
     <p>Kasabada bir söz dolaşıyor…</p>
   </div>
-  <div class="izgara" id="izgara"></div>
   <div class="nasil">
     <b>Nasıl oynanır?</b> Bir cümle kulaktan kulağa geçecek. Herkes onu kendi huyuna göre bozuyor.
     İnsanları öyle bir sıraya diz ki, sondaki <b>Muhtar</b> tam olarak <b>hedef cümleyi</b> duysun.
   </div>
+  <div id="siniflar"></div>
 </section>
 
 <section class="ekran" id="oyun">
   <div class="ust">
     <button class="geri" id="geri" aria-label="Bölümlere dön">‹</button>
-    <h2 id="bolumAdi">Bölüm 1</h2>
+    <div><p id="bolumNo"></p><h2 id="bolumAdi"></h2></div>
   </div>
+  <p class="hikaye" id="hikaye"></p>
   <div class="cumleler">
     <div class="kart bas"><span>Fısıldanan</span><div class="c" id="basC"></div></div>
     <div class="kart hedef"><span>Hedef</span><div class="c" id="hedefC"></div></div>
@@ -172,7 +185,7 @@ const ANAHTAR = 'dedikodu.v1';
 
 // ---------- Kayıt ----------
 let kayit = { yildiz: {} };
-try { kayit = JSON.parse(localStorage.getItem(ANAHTAR)) || kayit; } catch {}
+try { kayit = D.kayitYukselt(JSON.parse(localStorage.getItem(ANAHTAR)) || kayit); } catch {}
 const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch {} };
 
 // ---------- Yüzler (SVG) ----------
@@ -184,6 +197,14 @@ const GORUNUM = {
   yarimci: { ten:'#e9b98f', sac:'#ff5b4a', stil:'esarp', agiz:'sirit' },
   aynaci:  { ten:'#f5d0ae', sac:'#3a2a1a', stil:'uzun', agiz:'gulumse', gozluk:1 },
   kiskanc: { ten:'#e6b08a', sac:'#2f8f6f', stil:'topuz', agiz:'buzuk', goz:'yan' },
+  comert:  { ten:'#c98d62', sac:'#2b1b14', stil:'bob', agiz:'gulumse', kupe:'#ffd84d' },
+  ikizci:  { ten:'#f0c3a0', sac:'#d9822b', stil:'orgu', agiz:'gulumse', kas:'yukari' },
+  unutkan: { ten:'#e8b792', sac:'#c9c2b8', stil:'dagin', agiz:'duz', kas:'yukari', sakal:1 },
+  yuvarlak:{ ten:'#eebb93', sac:'#4a7fd0', stil:'bere', agiz:'gulumse', gozluk:1 },
+  kararsiz:{ ten:'#dba67d', sac:'#5a3420', stil:'yana', agiz:'dalga', kas:'tek' },
+  supheci: { ten:'#f3cba8', sac:'#7a3b2e', stil:'bob', agiz:'buzuk', goz:'kisik', kas:'tek' },
+  hayalci: { ten:'#f6d3b5', sac:'#e07fb0', stil:'dalgali', agiz:'o', goz:'yukari' },
+  dalgin:  { ten:'#d49b70', sac:'#3f6b54', stil:'fotr', agiz:'duz', goz:'yan', biyik:1 },
   muhtar:  { ten:'#dca47c', sac:'#6b4a2b', stil:'kasket', agiz:'gulumse', biyik:1 },
 };
 function yuz(k) {
@@ -196,12 +217,19 @@ function yuz(k) {
     esarp:`<path fill="${g.sac}" d="M10 38C8 16 20 8 32 8s24 8 22 30c-2-8-6-16-22-16S12 30 10 38z"/><path fill="${g.sac}" d="M44 50l10 8-2-14z"/>`,
     uzun:`<path fill="${g.sac}" d="M12 52V30c0-14 9-20 20-20s20 6 20 20v22h-8V28c-4 2-16 2-24-4v28z"/>`,
     topuz:`<g fill="${g.sac}"><circle cx="32" cy="9" r="7"/><path d="M13 30c0-12 8-18 19-18s19 6 19 18c-6-6-30-6-38 0z"/></g>`,
+    bob:`<path fill="${g.sac}" d="M10 46V29C10 15 20 9 32 9s22 6 22 20v17h-7V29c-10 1-20-1-25-7-2 4-3 6-5 8v16z"/>`,
+    orgu:`<g fill="${g.sac}"><path d="M12 31c0-13 9-19 20-19s20 6 20 19c-5-6-13-9-20-13-7 4-15 7-20 13z"/><circle cx="10" cy="36" r="5"/><circle cx="8" cy="45" r="5"/><circle cx="54" cy="36" r="5"/><circle cx="56" cy="45" r="5"/></g><g fill="#55d6be"><circle cx="8" cy="52" r="3"/><circle cx="56" cy="52" r="3"/></g>`,
+    dagin:`<path d="M15 26l-7-5M17 20l-5-8M24 16l-3-9M32 15V5M40 16l4-9M47 20l6-7M50 26l7-4" stroke="${g.sac}" stroke-width="4" stroke-linecap="round"/>`,
+    bere:`<path fill="${g.sac}" d="M12 27c0-12 9-17 20-17s20 5 20 17z"/><rect x="10" y="23" width="44" height="6" rx="3" fill="#fff7e6"/><circle cx="32" cy="8" r="5" fill="#fff7e6"/>`,
+    yana:`<path fill="${g.sac}" d="M12 32c-1-14 8-21 20-21 13 0 21 8 20 21-3-5-5-8-6-11-10 3-20 1-26-3-1 6-4 9-8 14z"/>`,
+    dalgali:`<g fill="${g.sac}"><path d="M12 32c0-14 9-21 20-21s20 7 20 21c-4-7-10-11-15-12-7 6-18 6-25 12z"/><circle cx="11" cy="34" r="5"/><circle cx="9" cy="43" r="6"/><circle cx="12" cy="53" r="6"/><circle cx="53" cy="34" r="5"/><circle cx="55" cy="43" r="6"/><circle cx="52" cy="53" r="6"/></g>`,
+    fotr:`<path fill="${g.sac}" d="M17 23l3-13q12-5 24 0l3 13z"/><path fill="#ffd84d" d="M17 19h30l1 4H16z"/><rect x="6" y="22" width="52" height="5" rx="2.5" fill="${g.sac}"/>`,
     kasket:`<path fill="${g.sac}" d="M12 26c0-10 9-15 20-15s20 5 20 15zM30 26h26c0 3-4 4-8 4H30z"/>`,
   }[g.stil];
-  const gozY = 34, gx = g.goz === 'yan' ? 3 : 0;
+  const gozY = 34, gx = g.goz === 'yan' ? 3 : 0, gy = g.goz === 'yukari' ? -2 : 1;
   const goz = g.goz === 'kisik'
     ? `<path d="M21 ${gozY}h7M36 ${gozY}h7" stroke="#2a1736" stroke-width="2.6" stroke-linecap="round"/>`
-    : `<g fill="#fff"><ellipse cx="25" cy="${gozY}" rx="4.5" ry="5"/><ellipse cx="39" cy="${gozY}" rx="4.5" ry="5"/></g><g fill="#2a1736"><circle cx="${25+gx}" cy="${gozY+1}" r="2.4"/><circle cx="${39+gx}" cy="${gozY+1}" r="2.4"/></g>`;
+    : `<g fill="#fff"><ellipse cx="25" cy="${gozY}" rx="4.5" ry="5"/><ellipse cx="39" cy="${gozY}" rx="4.5" ry="5"/></g><g fill="#2a1736"><circle cx="${25+gx}" cy="${gozY+gy}" r="2.4"/><circle cx="${39+gx}" cy="${gozY+gy}" r="2.4"/></g>`;
   const kas = g.kas === 'yukari' ? `<path d="M20 25q5-4 10 0M34 25q5-4 10 0" stroke="#2a1736" stroke-width="2" fill="none" stroke-linecap="round"/>`
     : g.kas === 'tek' ? `<path d="M20 28h9M34 26l9-3" stroke="#2a1736" stroke-width="2.2" stroke-linecap="round"/>` : '';
   const agiz = {
@@ -209,12 +237,15 @@ function yuz(k) {
     duz:'<path d="M27 49h10" stroke="#7a1f2b" stroke-width="2.4" stroke-linecap="round"/>',
     sirit:'<path d="M26 46q8 6 13-2" stroke="#7a1f2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
     gulumse:'<path d="M26 46q6 5 12 0" stroke="#7a1f2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    dalga:'<path d="M25 49q3.5-4 7 0t7 0" stroke="#7a1f2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
     buzuk:'<circle cx="35" cy="48" r="2.4" fill="#7a1f2b"/>',
   }[g.agiz];
   const biyik = g.biyik ? `<path d="M22 45q5-5 10-1q5-4 10 1q-5 2-10 0q-5 2-10 0z" fill="${g.sac === '#9b9b9b' ? '#6d6d6d' : '#3a2416'}"/>` : '';
   const gozluk = g.gozluk ? '<g fill="none" stroke="#2a1736" stroke-width="2"><circle cx="25" cy="34" r="7"/><circle cx="39" cy="34" r="7"/><path d="M32 34h0"/></g>' : '';
+  const sakal = g.sakal ? `<path fill="${g.sac}" d="M14 43q7 2 10 0 8-3 16 0 3 2 10 0c-1 11-9 18-18 18s-17-7-18-18z"/>` : '';
+  const kupe = g.kupe ? `<g fill="${g.kupe}"><circle cx="13" cy="48" r="2.6"/><circle cx="51" cy="48" r="2.6"/></g>` : '';
   const kulak = g.kulak ? `<g><ellipse cx="10" cy="38" rx="5" ry="7" fill="${g.ten}"/><path d="M3 30l4 4" stroke="#ffd84d" stroke-width="2"/></g>` : '';
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="38" rx="19" ry="21" fill="${g.ten}"/>${kulak}${sac}${kas}${goz}${gozluk}${biyik}${agiz}<ellipse cx="20" cy="44" rx="3" ry="2" fill="#ff8a7a" opacity=".5"/><ellipse cx="44" cy="44" rx="3" ry="2" fill="#ff8a7a" opacity=".5"/></svg>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="38" rx="19" ry="21" fill="${g.ten}"/>${kulak}${sac}${sakal}${kupe}${kas}${goz}${gozluk}${biyik}${agiz}<ellipse cx="20" cy="44" rx="3" ry="2" fill="#ff8a7a" opacity=".5"/><ellipse cx="44" cy="44" rx="3" ry="2" fill="#ff8a7a" opacity=".5"/></svg>`;
 }
 
 // ---------- Cümle çizimi ----------
@@ -244,25 +275,33 @@ function kisiAdi(i) {
 // ---------- Ana ekran ----------
 const KILIT = '<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="8" width="14" height="10" rx="3" fill="currentColor"/></svg>';
 function anaCiz() {
-  const acik = acikBolum();
-  $('izgara').innerHTML = D.BOLUMLER.map((_, i) => {
-    const y = kayit.yildiz[i] || 0;
-    const kilit = i > acik;
-    return `<button class="bt ${kilit ? 'kilit' : ''} ${i === acik && !y ? 'siradaki' : ''}" data-i="${i}" ${kilit ? 'disabled aria-label="Kilitli"' : ''}>
-      <b>${i + 1}</b><small>${kilit ? KILIT :'★'.repeat(y) + '☆'.repeat(3 - y)}</small></button>`;
+  const yildiz = kayit.yildiz;
+  $('siniflar').innerHTML = D.SINIFLAR.map((s, si) => {
+    const bolumler = D.sinifBolumleri(s.id);
+    const onceki = D.SINIFLAR[si - 1];
+    const not = D.sinifAcik(s.id, yildiz) ? ''
+      : D.sinifAcik(onceki.id, yildiz) ? `Açmak için ${onceki.ad} sınıfında ${D.GEREKEN - D.cozulen(onceki.id, yildiz)} bölüm daha çöz.`
+      : `Önce ${onceki.ad} sınıfını aç.`;
+    return `<section class="sinif ${s.id}"><header><h2>${s.ad}</h2><span>${s.yer}</span><b>${D.cozulen(s.id, yildiz)}/${bolumler.length}</b></header>
+      ${not ? `<p>${not}</p>` : ''}
+      <div class="izgara">${bolumler.map(i => {
+        const { id, baslik } = D.BOLUMLER[i];
+        const y = yildiz[id] || 0;
+        const kilit = !D.bolumAcik(i, yildiz);
+        return `<button class="bt ${kilit ? 'kilit' : y ? '' : 'siradaki'}" data-i="${i}" ${kilit ? 'disabled' : ''}
+          aria-label="Bölüm ${i + 1}, ${kilit ? 'kilitli' : `${esc(baslik)}, ${y} yıldız`}">
+          <b>${i + 1}</b><small>${kilit ? KILIT : '★'.repeat(y) + '☆'.repeat(3 - y)}</small></button>`;
+      }).join('')}</div></section>`;
   }).join('');
-}
-function acikBolum() {
-  let i = 0;
-  while (i < D.BOLUMLER.length - 1 && kayit.yildiz[i]) i++;
-  return i;
 }
 
 // ---------- Oyun ekranı ----------
 function bolumAc(i, sira = [], deneme = 0) {
   b = D.bolum(i);
   durum = { ekran: 'oyun', bolum: i, sira, deneme };
-  $('bolumAdi').textContent = `Bölüm ${b.no}`;
+  $('bolumNo').textContent = `Bölüm ${b.no} · ${b.sinif.ad}`;
+  $('bolumAdi').textContent = b.baslik;
+  $('hikaye').textContent = b.hikaye;
   $('basC').innerHTML = cumleHTML(b.bas);
   $('hedefC').innerHTML = cumleHTML(b.hedef);
   $('ipucu').textContent = b.ipucu;
@@ -286,7 +325,7 @@ function oyunCiz(adimlar = [], muhtarDuydu = false) {
       <div class="yuz">${yuz(k)}</div>
       <div><div class="ad">${esc(kisiAdi(i))}</div>
       ${a ? `<div class="balon"><div class="c">${cumleHTML(a, adimlar[s])}</div><q>${esc(D.KARAKTERLER[k].replik)}</q></div>`
-          : `<div class="alt">${esc(D.KARAKTERLER[k].kural)}</div>`}</div></button></li>`);
+          : `<div class="alt">${esc(b.kurallar[k])}</div>`}</div></button></li>`);
   }
   const son = muhtarDuydu ? adimlar[n] : null;
   satirlar.push(`<li class="halka muhtar"><div class="yuz">${yuz('muhtar')}</div><div><div class="ad">Muhtar</div>
@@ -296,7 +335,7 @@ function oyunCiz(adimlar = [], muhtarDuydu = false) {
   $('kisiler').innerHTML = b.kisiler.map((k, i) => `
     <button class="kisi ${durum.sira.includes(i) ? 'kullanildi' : ''}" data-i="${i}">
       <div class="yuz">${yuz(k)}</div>
-      <div><b>${esc(kisiAdi(i))}</b><small>${esc(D.KARAKTERLER[k].kural)}</small></div></button>`).join('');
+      <div>${b.yeniler.includes(k) ? '<span class="yeni">Yeni</span>' : ''}<b>${esc(kisiAdi(i))}</b><small>${esc(b.kurallar[k])}</small></div></button>`).join('');
 
   $('fisilda').disabled = oynuyor || durum.sira.length !== n;
   $('temizle').disabled = oynuyor;
@@ -337,14 +376,20 @@ function sonuc(son) {
   const p = $('pencere');
   if (kazandi) {
     const y = durum.deneme === 1 ? 3 : durum.deneme <= 3 ? 2 : 1;
-    kayit.yildiz[durum.bolum] = Math.max(kayit.yildiz[durum.bolum] || 0, y);
+    const acikti = D.SINIFLAR.filter(s => D.sinifAcik(s.id, kayit.yildiz));
+    kayit.yildiz[b.id] = Math.max(kayit.yildiz[b.id] || 0, y);
     kaydet();
-    const sonBolum = durum.bolum === D.BOLUMLER.length - 1;
+    const yeniSinif = D.SINIFLAR.find(s => !acikti.includes(s) && D.sinifAcik(s.id, kayit.yildiz));
+    const hepsi = D.BOLUMLER.every(x => kayit.yildiz[x.id]);
+    const sonrakiVar = D.bolumAcik(durum.bolum + 1, kayit.yildiz);
     p.innerHTML = `<h2>Muhtar ilan etti!</h2>
       <div class="c">${cumleHTML(son, null, b.hedef)}</div>
       <div class="yildiz">${'★'.repeat(y)}<span class="sonuk">${'★'.repeat(3 - y)}</span></div>
+      <p>${esc(b.son)}</p>
       <p>${durum.deneme} denemede başardın.${y < 3 ? ' İlk denemede çözersen 3 yıldız!' : ''}</p>
-      ${sonBolum ? '<p><b>Tüm bölümleri bitirdin!</b> Yenileri yolda.</p>' : '<button class="btn ana" id="sonraki">Sonraki bölüm</button>'}
+      ${yeniSinif ? `<p><b>${yeniSinif.ad} sınıfı açıldı: ${yeniSinif.yer}</b></p>` : ''}
+      ${hepsi ? '<p><b>Bütün hikâyeleri çözdün!</b></p>' : ''}
+      ${sonrakiVar ? '<button class="btn ana" id="sonraki">Sonraki bölüm</button>' : ''}
       <button class="btn ikinci" id="menuye">Bölümler</button>`;
     navigator.vibrate?.([30, 40, 60]);
   } else {
@@ -363,7 +408,7 @@ function sonuc(son) {
 function perdeKapat() { $('perde').classList.remove('acik'); }
 
 // ---------- Olaylar ----------
-$('izgara').addEventListener('click', e => {
+$('siniflar').addEventListener('click', e => {
   const t = e.target.closest('.bt');
   if (t && !t.disabled) bolumAc(+t.dataset.i);
 });
@@ -400,7 +445,7 @@ window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
 
 // ---------- Başlat ----------
 function baslat(veri) {
-  if (veri && veri.kayit) { kayit = veri.kayit; kaydet(); }
+  if (veri && veri.kayit) { kayit = D.kayitYukselt(veri.kayit); kaydet(); }
   const d = veri && veri.durum;
   if (d && d.ekran === 'oyun' && D.BOLUMLER[d.bolum]) bolumAc(d.bolum, d.sira || [], d.deneme || 0);
   else goster('ana');
