@@ -513,11 +513,22 @@ function defterCiz() {
 // gun: günün dedikodusu açıksa tarihi
 // sira: yerlere oturan kişilerin numarası, boş yer null
 // secim: tersine bölümde seçilen kelimeler
-let durum = { ekran: 'ana', bolum: 0, gun: null, sira: [], secim: {}, deneme: 0, yardim: 0 };
+// sure: bu bölümde düşünerek geçen süre (ms)
+let durum = { ekran: 'ana', bolum: 0, gun: null, sira: [], secim: {}, deneme: 0, yardim: 0, sure: 0 };
 let b = null;           // aktif bölüm
 let oynuyor = false;    // fısıltı sürüyor mu
 let gec = null;         // fısıltı sürerken: animasyonu atlatır
 let sonAdimlar = null;  // son başarısız denemede kim ne dedi
+
+// Süre yalnızca oyuncu düşünürken işler: fısıltı, pencere ve arka plan sayılmaz.
+// Uyuyan telefonda sayaç geç uyanır; tek adımda en çok bir saniye eklenir.
+let sonTik = performance.now();
+function sureIsle() {
+  const simdi = performance.now();
+  if (durum.ekran === 'oyun' && !oynuyor && !document.hidden && !$('perde').classList.contains('acik')) durum.sure += Math.min(simdi - sonTik, 1000);
+  sonTik = simdi;
+}
+setInterval(sureIsle, 250);
 
 const tersMi = () => b.tur === 'ters';
 function kisiAdi(i) {
@@ -609,7 +620,7 @@ function oyunAc(hangi, ustYazi, eski = {}) {
   const T = D.TURLER[b.tur];
   sonAdimlar = null;
   durum = {
-    ekran: 'oyun', ...hangi, deneme: eski.deneme || 0, yardim: eski.yardim || 0, secim: eski.secim || {},
+    ekran: 'oyun', ...hangi, deneme: eski.deneme || 0, yardim: eski.yardim || 0, sure: eski.sure || 0, secim: eski.secim || {},
     sira: Array.from({ length: b.yer }, (_, s) => (tersMi() ? s : eski.sira?.[s] ?? null)),
   };
   if (tersMi()) secimiHazirla();
@@ -739,6 +750,7 @@ const bekle = ms => new Promise(r => {
 async function fisilda() {
   if (oynuyor) { gec?.(); return; }
   if (!hazirMi()) return;
+  sureIsle();
   oynuyor = true;
   atla = false;
   durum.deneme++;
@@ -810,9 +822,10 @@ function bildir(yazi) {
 function sonuc(son) {
   const kazandi = D.esit(son, b.hedef);
   const p = $('pencere');
+  const sure = Math.max(1, Math.round(durum.sure / 1000));
   const paylasimKur = yildiz => {
     const baslik = durum.gun ? `Günün dedikodusu, ${D.gunTarihi(durum.gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : `Bölüm ${b.no}: ${b.baslik}`;
-    paylasim = D.paylasimMetni(b, baslik, { adimlar: sonAdimlar, kazandi, yildiz, deneme: durum.deneme, yardim: durum.yardim });
+    paylasim = D.paylasimMetni(b, baslik, { adimlar: sonAdimlar, kazandi, yildiz, deneme: durum.deneme, yardim: durum.yardim, sure });
   };
   if (kazandi) {
     const y = Math.min(enFazla(), durum.deneme === 1 ? 3 : durum.deneme <= 3 ? 2 : 1);
@@ -820,6 +833,10 @@ function sonuc(son) {
     const tanidik = D.defter(kayit.yildiz).filter(x => x.tanidik).length;
     const defter = durum.gun ? kayit.gunluk : kayit.yildiz;
     defter[b.id] = Math.max(defter[b.id] || 0, y);
+    // İpucuyla çözülen süre rekor sayılmaz.
+    const eskiSure = kayit.sure?.[b.id];
+    const rekor = !durum.yardim && (!eskiSure || sure < eskiSure);
+    if (rekor) kayit.sure = { ...kayit.sure, [b.id]: sure };
     paylasimKur(y);
     kaydet();
     cal('kazan');
@@ -833,6 +850,7 @@ function sonuc(son) {
       <div class="yildiz" role="img" aria-label="${y} yıldız">${'★'.repeat(y)}<span class="sonuk">${'★'.repeat(3 - y)}</span></div>
       <p>${esc(b.son)}</p>
       <p>${durum.deneme} denemede${durum.yardim ? `, ${durum.yardim} ipucuyla` : ''} başardın.${y < 3 ? ' İpucusuz, ilk denemede çözersen 3 yıldız!' : ''}</p>
+      <p>Süren: <b>${D.sureYazi(sure)}</b>${!eskiSure ? '' : rekor ? '. Yeni rekor!' : `. En iyi süren: ${D.sureYazi(eskiSure)}`}</p>
       ${durum.gun ? `<p><b>${D.seri(kayit.gunluk, durum.gun)} gün üst üste!</b> Yarın yeni bir dedikodu var.</p>` : ''}
       ${yeniKisi ? `<p>Kasaba defterine ${yeniKisi} yeni kişi eklendi.</p>` : ''}
       ${yeniSinif ? `<p><b>${yeniSinif.ad} sınıfı açıldı: ${yeniSinif.yer}</b></p>` : ''}
