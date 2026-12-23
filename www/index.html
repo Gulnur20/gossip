@@ -6,13 +6,12 @@
 <title>Dedikodu</title>
 <meta name="claude:search" content="Dedikodu, kulaktan kulağa oynanan bir sıralama bulmacası. Oyuncu kasabadaki tuhaf huylu insanları doğru sıraya dizer; her biri fısıldanan cümleyi kendi huyuna göre bozar ve son kişi hedef cümleyi duymalıdır. Mor bir akşam kasabası zemininde, çizilmiş karakter yüzleri ve konuşma balonlarıyla mobil oyun.">
 <meta name="theme-color" content="#2a1736">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#2a1736;--bg2:#3a2149;--ink:#fff7e6;--soft:#d9c6e6;--card:#ffd84d;--cardink:#2a1736;--hot:#ff5b4a;--ok:#55d6be;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
@@ -390,6 +389,13 @@ $('pencere').addEventListener('click', e => {
   if (id === 'tekrar') oyunCiz();
   else if (id === 'sonraki') bolumAc(durum.bolum + 1);
   else if (id === 'menuye') goster('ana');
+});
+
+// Android geri tuşu: önce pencereyi kapat, sonra menüye dön, en son uygulamadan çık.
+window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
+  if ($('perde').classList.contains('acik')) { perdeKapat(); oyunCiz(); }
+  else if (durum.ekran === 'oyun') { if (!oynuyor) goster('ana'); }
+  else window.Capacitor.Plugins.App.exitApp();
 });
 
 // ---------- Başlat ----------

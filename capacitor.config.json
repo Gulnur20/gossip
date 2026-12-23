@@ -1,0 +1,9 @@
+{
+  "appId": "com.gulnur20.dedikodu",
+  "appName": "Dedikodu",
+  "webDir": "www",
+  "backgroundColor": "#2a1736",
+  "android": {
+    "backgroundColor": "#2a1736"
+  }
+}

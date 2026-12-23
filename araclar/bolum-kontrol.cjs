@@ -1,5 +1,5 @@
 // Her bölümü tüm sıralamalarla dener: kaç sıra hedefe ulaşıyor?
-const D = require('../logic.js');
+const D = require('../www/logic.js');
 function* perms(a) {
   if (a.length <= 1) { yield a; return; }
   const seen = new Set();

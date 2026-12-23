@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dedikodu</string>
+    <string name="title_activity_main">Dedikodu</string>
+    <string name="package_name">com.gulnur20.dedikodu</string>
+    <string name="custom_url_scheme">com.gulnur20.dedikodu</string>
+</resources>

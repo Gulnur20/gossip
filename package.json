@@ -1,0 +1,23 @@
+{
+  "name": "dedikodu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kulaktan kulağa bulmaca oyunu",
+  "scripts": {
+    "kontrol": "node araclar/bolum-kontrol.cjs",
+    "fontlar": "node araclar/fontlari-kopyala.cjs",
+    "esitle": "npx cap sync android",
+    "apk": "npx cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1"
+  }
+}
