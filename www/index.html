@@ -190,17 +190,17 @@ const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)
 
 // ---------- Yüzler (SVG) ----------
 const GORUNUM = {
-  abartan: { ten:'#f2c29b', sac:'#8a2f6e', stil:'kivircik', agiz:'o', kas:'yukari' },
+  abartan: { ten:'#d9a074', sac:'#35608a', stil:'bere', agiz:'o', kas:'yukari', sakal:'#5a4636' },
   cimri:   { ten:'#e3ad83', sac:'#9b9b9b', stil:'kel', agiz:'duz', biyik:1, goz:'kisik' },
   tersci:  { ten:'#d9a074', sac:'#1f1a1a', stil:'diken', agiz:'sirit', kas:'tek' },
   sagir:   { ten:'#efc7a3', sac:'#f4f0ea', stil:'yan', agiz:'o', gozluk:1, kulak:1 },
   yarimci: { ten:'#e9b98f', sac:'#ff5b4a', stil:'esarp', agiz:'sirit' },
   aynaci:  { ten:'#f5d0ae', sac:'#3a2a1a', stil:'uzun', agiz:'gulumse', gozluk:1 },
   kiskanc: { ten:'#e6b08a', sac:'#2f8f6f', stil:'topuz', agiz:'buzuk', goz:'yan' },
-  comert:  { ten:'#c98d62', sac:'#2b1b14', stil:'bob', agiz:'gulumse', kupe:'#ffd84d' },
-  ikizci:  { ten:'#f0c3a0', sac:'#d9822b', stil:'orgu', agiz:'gulumse', kas:'yukari' },
-  unutkan: { ten:'#e8b792', sac:'#c9c2b8', stil:'dagin', agiz:'duz', kas:'yukari', sakal:1 },
-  yuvarlak:{ ten:'#eebb93', sac:'#4a7fd0', stil:'bere', agiz:'gulumse', gozluk:1 },
+  comert:  { ten:'#f2c29b', sac:'#8a2f6e', stil:'kivircik', agiz:'gulumse', kupe:'#ffd84d' },
+  ikizci:  { ten:'#e3ad83', sac:'#ffc21a', stil:'baret', agiz:'sirit', biyik:1 },
+  unutkan: { ten:'#e8b792', sac:'#c9c2b8', stil:'dagin', agiz:'duz', kas:'yukari', sakal:'#c9c2b8' },
+  yuvarlak:{ ten:'#dba67d', sac:'#2a2020', stil:'kel', agiz:'gulumse', gozluk:1, biyik:1 },
   kararsiz:{ ten:'#dba67d', sac:'#5a3420', stil:'yana', agiz:'dalga', kas:'tek' },
   supheci: { ten:'#f3cba8', sac:'#7a3b2e', stil:'bob', agiz:'buzuk', goz:'kisik', kas:'tek' },
   hayalci: { ten:'#f6d3b5', sac:'#e07fb0', stil:'dalgali', agiz:'o', goz:'yukari' },
@@ -218,7 +218,7 @@ function yuz(k) {
     uzun:`<path fill="${g.sac}" d="M12 52V30c0-14 9-20 20-20s20 6 20 20v22h-8V28c-4 2-16 2-24-4v28z"/>`,
     topuz:`<g fill="${g.sac}"><circle cx="32" cy="9" r="7"/><path d="M13 30c0-12 8-18 19-18s19 6 19 18c-6-6-30-6-38 0z"/></g>`,
     bob:`<path fill="${g.sac}" d="M10 46V29C10 15 20 9 32 9s22 6 22 20v17h-7V29c-10 1-20-1-25-7-2 4-3 6-5 8v16z"/>`,
-    orgu:`<g fill="${g.sac}"><path d="M12 31c0-13 9-19 20-19s20 6 20 19c-5-6-13-9-20-13-7 4-15 7-20 13z"/><circle cx="10" cy="36" r="5"/><circle cx="8" cy="45" r="5"/><circle cx="54" cy="36" r="5"/><circle cx="56" cy="45" r="5"/></g><g fill="#55d6be"><circle cx="8" cy="52" r="3"/><circle cx="56" cy="52" r="3"/></g>`,
+    baret:`<path fill="${g.sac}" d="M13 25c0-12 8-18 19-18s19 6 19 18z"/><path d="M28 8h8v17h-8z" fill="#fff7e6" opacity=".6"/><rect x="8" y="23" width="48" height="5" rx="2.5" fill="${g.sac}"/>`,
     dagin:`<path d="M15 26l-7-5M17 20l-5-8M24 16l-3-9M32 15V5M40 16l4-9M47 20l6-7M50 26l7-4" stroke="${g.sac}" stroke-width="4" stroke-linecap="round"/>`,
     bere:`<path fill="${g.sac}" d="M12 27c0-12 9-17 20-17s20 5 20 17z"/><rect x="10" y="23" width="44" height="6" rx="3" fill="#fff7e6"/><circle cx="32" cy="8" r="5" fill="#fff7e6"/>`,
     yana:`<path fill="${g.sac}" d="M12 32c-1-14 8-21 20-21 13 0 21 8 20 21-3-5-5-8-6-11-10 3-20 1-26-3-1 6-4 9-8 14z"/>`,
@@ -242,7 +242,7 @@ function yuz(k) {
   }[g.agiz];
   const biyik = g.biyik ? `<path d="M22 45q5-5 10-1q5-4 10 1q-5 2-10 0q-5 2-10 0z" fill="${g.sac === '#9b9b9b' ? '#6d6d6d' : '#3a2416'}"/>` : '';
   const gozluk = g.gozluk ? '<g fill="none" stroke="#2a1736" stroke-width="2"><circle cx="25" cy="34" r="7"/><circle cx="39" cy="34" r="7"/><path d="M32 34h0"/></g>' : '';
-  const sakal = g.sakal ? `<path fill="${g.sac}" d="M14 43q7 2 10 0 8-3 16 0 3 2 10 0c-1 11-9 18-18 18s-17-7-18-18z"/>` : '';
+  const sakal = g.sakal ? `<path fill="${g.sakal}" d="M14 43q7 2 10 0 8-3 16 0 3 2 10 0c-1 11-9 18-18 18s-17-7-18-18z"/>` : '';
   const kupe = g.kupe ? `<g fill="${g.kupe}"><circle cx="13" cy="48" r="2.6"/><circle cx="51" cy="48" r="2.6"/></g>` : '';
   const kulak = g.kulak ? `<g><ellipse cx="10" cy="38" rx="5" ry="7" fill="${g.ten}"/><path d="M3 30l4 4" stroke="#ffd84d" stroke-width="2"/></g>` : '';
   return `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="38" rx="19" ry="21" fill="${g.ten}"/>${kulak}${sac}${sakal}${kupe}${kas}${goz}${gozluk}${biyik}${agiz}<ellipse cx="20" cy="44" rx="3" ry="2" fill="#ff8a7a" opacity=".5"/><ellipse cx="44" cy="44" rx="3" ry="2" fill="#ff8a7a" opacity=".5"/></svg>`;
