@@ -33,6 +33,7 @@ D.BOLUMLER.forEach((ham, i) => {
   sorun(!b.sinif, `bilinmeyen sınıf: ${ham.sinif}`);
   sorun(!ham.id || !b.baslik || !b.hikaye || !b.son, 'kimlik ya da hikâye metni eksik');
   sorun(b.yeniler.length > 2, `aynı anda ${b.yeniler.length} yeni karakter`);
+  sorun(z.dogru === z.toplam, 'hangi sıra olursa olsun kazanılıyor');
   // Tersine bölümün zorluğu aynı ölçekte değil, sıralamaya katılmaz.
   if (b.tur === 'ters') return;
   (zorluklar[ham.sinif] ||= []).push(z.bit);

@@ -69,7 +69,7 @@ summary::-webkit-details-marker{display:none}
 .c{font:700 18px/1.25 "Baloo 2",sans-serif;display:flex;flex-wrap:wrap;gap:0 6px}
 .c i{font-style:normal;border-radius:6px;padding:0 3px;margin:0 -3px}
 .c i.deg{background:var(--hot);color:#fff}
-.c i.yanlis{background:var(--hot);color:#fff}
+.c i.yanlis{background:var(--hot);color:#fff;text-decoration:underline wavy 2px;text-underline-offset:3px}
 .c i.dogru{background:var(--ok);color:var(--cardink)}
 .ipucu{margin:8px 0 0;color:var(--soft);font-size:14px}
 
@@ -77,6 +77,14 @@ summary::-webkit-details-marker{display:none}
 .kosullar li{border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:15px;font-weight:700;line-height:1.3}
 .kosullar li.bozuk{border-color:var(--hot);background:rgba(255,91,74,.18)}
 .kosullar li.tamam{border-color:var(--ok)}
+
+/* Öğretici: Muhtar ne yapılacağını söyler, parmak yerini gösterir */
+.ogretici{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0 0;background:var(--ink);color:var(--cardink);border-radius:16px;padding:8px 12px;font-weight:700;line-height:1.35}
+.parmak{position:relative;box-shadow:0 0 0 4px var(--card)}
+.parmak::after{content:"👆";position:absolute;right:34px;top:60%;font-size:32px;line-height:1;z-index:4;pointer-events:none;animation:parmak .8s ease-in-out infinite alternate}
+#fisilda.parmak::after{top:auto;bottom:100%;right:calc(50% - 16px);transform:scaleY(-1);animation-name:parmakAlt}
+@keyframes parmak{to{transform:translateY(8px)}}
+@keyframes parmakAlt{from{transform:scaleY(-1)}to{transform:scaleY(-1) translateY(8px)}}
 
 /* Sıra şeridi: kişiler uzun olsa da üstte kalır */
 .serit{list-style:none;margin:6px -16px 4px;padding:8px 16px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,54px);justify-content:center;gap:8px;position:sticky;top:0;background:var(--bg);z-index:2}
@@ -143,7 +151,7 @@ button.kisi:active{transform:scale(.98)}
 /* Dinleme aşaması */
 .zincir{display:none;list-style:none;margin:16px 0;padding:0;gap:8px}
 .dinle .zincir{display:grid}
-.dinle :is(.hikaye,.ipucu,.kosullar,.serit,.son-deneme,.kisiler){display:none}
+.dinle :is(.ogretici,.hikaye,.ipucu,.kosullar,.serit,.son-deneme,.kisiler){display:none}
 .halka{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;min-height:52px}
 .halka .yuz{width:52px;height:52px}
 .halka.bekliyor{opacity:.45}
@@ -239,6 +247,7 @@ button.kisi:active{transform:scale(.98)}
   </div>
   <p class="ipucu" id="ipucu"></p>
   <ul class="kosullar" id="kosullar" aria-live="polite"></ul>
+  <div class="ogretici" id="ogretici" aria-live="polite" hidden></div>
   <ol class="serit" id="serit" aria-label="Sıra"></ol>
   <details class="son-deneme" id="sonDeneme" hidden></details>
   <div class="kisiler" id="kisiler"></div>
@@ -585,7 +594,6 @@ function nasilAc() {
     </dl>
     <button class="btn ana" id="anladim">Anladım</button>`;
   perdeAc();
-  if (!kayit.gordu) { kayit.gordu = 1; kaydet(); }
 }
 
 // ---------- Oyun ekranı ----------
@@ -676,6 +684,25 @@ function oyunCiz(vurgu = -1) {
   $('fisilda').textContent = 'Fısılda!';
   $('fisilda').disabled = !hazirMi();
   $('temizle').hidden = $('yardim').hidden = false;
+  ogret();
+}
+
+// İlk bölüm ilk kez oynanırken adım adım yol gösterir. Oyuncu başka yere dokunursa ona göre konuşur.
+function ogret() {
+  const acik = b.id === 'kedi' && !kayit.yildiz.kedi;
+  $('ogretici').hidden = !acik;
+  $('fisilda').classList.remove('parmak');
+  if (!acik) return;
+  const [ilk, ikinci] = siradakiler();
+  const kisi = k => $('kisiler').querySelector(`[data-i="${b.kisiler.indexOf(k)}"]`);
+  const yer = s => $('serit').querySelector(`[data-s="${s}"]`);
+  let yazi, hedef;
+  if (ilk === 'cimri') [yazi, hedef] = ['Hikmet önce duyarsa 1 kedi 0 olur. Onu sıradan çıkar.', yer(0)];
+  else if (ilk === null) [yazi, hedef] = ['Hedefte 9 kedi var, elimizde 1. Önce Balıkçı Rıza duysun: 1 kedi, 10 olur.', kisi('abartan')];
+  else if (ikinci === null) [yazi, hedef] = ['Şimdi Bakkal Hikmet: 10 kediden 1 eksiltir, 9 kalır.', kisi('cimri')];
+  else [yazi, hedef] = ['Sıra tamam. Fısılda, bakalım ben ne duyacağım!', $('fisilda')];
+  $('ogretici').innerHTML = `<span class="yuz">${yuz('muhtar')}</span><span>${yazi}</span>`;
+  hedef.classList.add('parmak');
 }
 
 // Dinleme aşaması: cümle kişiden kişiye geçer.
@@ -717,6 +744,7 @@ async function fisilda() {
   durum.deneme++;
   $('temizle').hidden = $('yardim').hidden = true;
   $('fisilda').textContent = 'Hızlı geç';
+  $('fisilda').classList.remove('parmak');
   const sira = siradakiler();
   const adimlar = D.fisilda(tersMi() ? { ...durum.secim } : b.bas, sira);
   const kaydir = li => li?.scrollIntoView({ block: 'center', behavior: az || atla ? 'auto' : 'smooth' });
@@ -924,7 +952,7 @@ function baslat(veri) {
   const d = veri && veri.durum;
   if (d && d.ekran === 'oyun' && d.gun) gunlukAc(d.gun, d);
   else if (d && d.ekran === 'oyun' && D.BOLUMLER[d.bolum]) bolumAc(d.bolum, d);
-  else { goster('ana'); if (!kayit.gordu && !Object.keys(kayit.yildiz).length) nasilAc(); }
+  else goster('ana');
 }
 const hot = window.claude && window.claude.hot;
 hot?.snapshot?.(() => ({ kayit, durum: { ...durum, sira: [...durum.sira], secim: { ...durum.secim } } }));

@@ -10,6 +10,9 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_dedikodu",
       "iconColor": "#FF5B4A"
+    },
+    "SystemBars": {
+      "style": "DARK"
     }
   }
 }
