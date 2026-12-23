@@ -68,6 +68,16 @@ sorun(JSON.stringify(D.kayitYukselt(guncel)) !== JSON.stringify(guncel), 'yeni k
 const g = { '2026-12-31': 1, '2027-01-01': 3, '2027-01-02': 1 };
 sorun(D.seri(g, '2027-01-02') !== 3 || D.seri(g, '2027-01-03') !== 3 || D.seri(g, '2027-01-04') !== 0, 'gün serisi yanlış');
 
+// Kasaba defteri ve hatırlatmalar
+const dolu = D.defter(yildiz);
+sorun(dolu.length !== Object.keys(D.KARAKTERLER).length || dolu.some(x => !x.tanidik), 'defter tamamlanmıyor');
+sorun(D.defter({}).some(x => x.tanidik), 'defter baştan dolu');
+sorun(Object.values(D.KARAKTERLER).some(x => !x.defter), 'defter yazısı eksik');
+const hat = (saat, gunler) => D.hatirlatmalar(new Date(2026, 11, 28, 12, 0), saat, gunler).map(x => x.kod);
+sorun(hat('19:00', {}).length !== 7 || hat('19:00', {})[6] !== '2027-01-03', 'hatırlatma günleri yanlış');
+sorun(hat('09:00', {})[0] !== '2026-12-29', 'geçmiş saate hatırlatma kuruluyor');
+sorun(hat('19:00', { '2026-12-28': 3 })[0] !== '2026-12-29', 'çözülmüş güne hatırlatma kuruluyor');
+
 // Günün dedikodusu: iki yıl boyunca her gün.
 let kod = '2028-12-31', enUzun = 0, farkli = new Set(), aralikDisi = 0;
 for (let i = 0; i < 740; i++, kod = D.oncekiGun(kod)) {

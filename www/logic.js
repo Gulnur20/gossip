@@ -52,76 +52,91 @@
     abartan: {
       ad: 'Balıkçı Rıza', ad2: 'Avcı Nazmi', kural: 'Sayıyı 10 ile çarpar',
       replik: 'Kolum kadardı, kolum!',
+      defter: 'Bir kere gerçekten büyük balık tuttu. O gün yanında kimse yoktu, hâlâ ona yanıyor.',
       bozar: c => ({ ...c, sayi: c.sayi * 10 }),
     },
     cimri: {
       ad: 'Bakkal Hikmet', ad2: 'Kasap Orhan', kural: 'Sayıdan 1 eksiltir',
       replik: 'Tartı öyle gösteriyor.',
+      defter: 'Terazisi 1987\'den beri ayarda değil. Şikâyet eden olursa tartıyı değil, müşteriyi değiştiriyor.',
       bozar: c => ({ ...c, sayi: Math.max(0, c.sayi - 1) }),
     },
     comert: {
       ad: 'Nermin Teyze', kural: 'Sayıya 3 ekler',
       replik: 'Bir tabak daha koyayım.',
+      defter: 'Kapısından aç çıkan olmadı. Tok çıkabilen de olmadı.',
       bozar: c => ({ ...c, sayi: c.sayi + 3 }),
     },
     ikizci: {
       ad: 'Müteahhit Erol', kural: 'Sayıyı ikiye katlar',
       replik: 'Bir kat daha çıkarız.',
+      defter: 'Kümesini bile iki katlı yaptı. Tavuklar üst kattan inmiyor.',
       bozar: c => ({ ...c, sayi: c.sayi * 2 }),
     },
     yarimci: {
       ad: 'Müzeyyen Hala', kural: 'Sayıyı yarıya böler (küsurat atılır)',
       replik: 'Yarısına bırak, alayım.',
+      defter: 'Belediye otobüsünde bile pazarlık etti. Şoför iki durak geri gitti.',
       bozar: c => ({ ...c, sayi: Math.floor(c.sayi / 2) }),
     },
     aynaci: {
       ad: 'Stajyer Ece', kural: 'Sayıyı tersten okur (12 → 21, 10 → 1)',
       replik: 'Kâğıdı ters mi tuttum?',
+      defter: 'Üç aydır stajda. Fotokopi makinesiyle arası iyi, kâğıdın yönüyle değil.',
       bozar: c => ({ ...c, sayi: tersOku(c.sayi) }),
     },
     unutkan: {
       ad: 'Şevket Dede', kural: 'Sayının son rakamını unutur (47 → 4, 6 → 0)',
       replik: 'Bir şey daha vardı ama…',
+      defter: 'Her hikâyesi çok güzel başlar. Sonunu öğrenmek için ertesi gün yine gitmek gerekir.',
       bozar: c => ({ ...c, sayi: Math.floor(c.sayi / 10) }),
     },
     yuvarlak: {
       ad: 'Taksici Metin', kural: 'Sayıyı en yakın onluğa yuvarlar (14 → 10, 15 → 20)',
       replik: 'Bozuk yok abla.',
+      defter: 'Taksimetresi var ama ona pek güvenmiyor. Kendi hesabı hep daha yuvarlak.',
       bozar: c => ({ ...c, sayi: Math.floor((c.sayi + 5) / 10) * 10 }),
     },
     tersci: {
       ad: 'Ergen Kaan', kural: 'Fiili tersine çevirir', ornek: 'fiil',
       replik: 'Ne alakası var ya?',
+      defter: '"Günaydın" deyince "Neresi aydın?" diye soruyor. On altı yaşında, geçecek diyorlar.',
       bozar: c => ({ ...c, fiil: ZIT[c.fiil] || c.fiil }),
     },
     kararsiz: {
       ad: 'Enişte Serkan', kural: 'Sayı tekse fiili tersine çevirir', ornek: 'fiil',
       replik: 'Hanıma bir sorayım.',
+      defter: 'Dondurmacının önünde kırk dakika durduğu oldu. Sonunda su aldı.',
       bozar: c => (c.sayi % 2 ? { ...c, fiil: ZIT[c.fiil] || c.fiil } : c),
     },
     supheci: {
       ad: 'Savcı Türkan', kural: 'Sayı 20 veya fazlaysa inanmaz, fiili olumsuz yapar', ornek: 'olumsuz',
       replik: 'Delilin var mı?',
+      defter: 'Doğum günü sürprizini üç gün önceden çözdü. Pastayı delil diye sakladı.',
       bozar: c => (c.sayi >= 20 ? { ...c, fiil: OLUMSUZ[c.fiil] || c.fiil } : c),
     },
     sagir: {
       ad: 'Davulcu Bayram', kural: 'Nesneyi benzer sesli kelimeyle karıştırır', ornek: 'benzer',
       replik: 'Ha? Bağır biraz!',
+      defter: 'Kırk yıldır davulun dibinde. Söylediğinin yarısını duyar, öbür yarısını tamamlar.',
       bozar: c => ({ ...c, nesne: BENZER[c.nesne] || c.nesne }),
     },
     hayalci: {
       ad: 'Emlakçı Pelin', kural: 'Nesneyi büyütür', ornek: 'buyuk',
       replik: 'Potansiyeli çok yüksek.',
+      defter: 'Kümes ilanına "doğayla iç içe, bol sesli" yazdı. Aynı gün satıldı.',
       bozar: c => ({ ...c, nesne: BUYUK[c.nesne] || c.nesne }),
     },
     kiskanc: {
       ad: 'Fenomen Melis', kural: 'Sayı 10 veya fazlaysa, olayı kendine mal eder (isim Melis olur)',
       replik: 'Arkadaşlar, bugün ben…',
+      defter: 'Kasabada olan her şeyin videosunda var. Olmadığı videoları da o çekmiş.',
       bozar: c => (c.sayi >= 10 ? { ...c, kim: 'Melis' } : c),
     },
     dalgin: {
       ad: 'Postacı Halit', kural: 'İsmi benzeriyle karıştırır', ornek: 'ad',
       replik: 'Zarfta öyle yazıyordu.',
+      defter: 'Yanlış adrese giden bir mektubu yüzünden iki kişi evlendi. Hâlâ teşekkür ediyorlar.',
       bozar: c => ({ ...c, kim: ADLAR[c.kim] || c.kim }),
     },
   };
@@ -430,15 +445,16 @@
       son: `${A} en sonda olmalı.`,
     }[tip];
   }
-  // Yarım sıralarda da çalışır: koşul şu an çiğneniyor mu?
+  // Yarım sıralarda da çalışır (boş yer null): koşul şu an çiğneniyor mu?
   function kosulBozuk({ tip, a, b }, sira, yer) {
     const i = sira.indexOf(a), j = sira.indexOf(b);
+    const dolu = sira.length === yer && !sira.includes(null);
     switch (tip) {
       case 'kus': return i >= 0 && j >= 0 && Math.abs(i - j) === 1;
       case 'yan': return i >= 0 && j >= 0 && Math.abs(i - j) !== 1;
-      case 'once': return j >= 0 && (i < 0 || i > j);
-      case 'ilk': return sira.length > 0 && sira[0] !== a;
-      case 'son': return i >= 0 ? i !== yer - 1 : sira.length === yer;
+      case 'once': return i >= 0 && j >= 0 ? i > j : j === 0 || (dolu && j >= 0);
+      case 'ilk': return i > 0 || (sira[0] != null && sira[0] !== a);
+      case 'son': return (i >= 0 && i !== yer - 1) || (sira[yer - 1] != null && sira[yer - 1] !== a);
     }
     throw new Error(`bilinmeyen koşul: ${tip}`);
   }
@@ -615,6 +631,14 @@
     return { ...yedek, gun: kod };
   }
 
+  // Önümüzdeki yedi günün hatırlatmaları; geçmiş saatler ve çözülmüş günler atlanır.
+  function hatirlatmalar(simdi, saat, gunler) {
+    const [sa, dk] = saat.split(':').map(Number);
+    return Array.from({ length: 7 }, (_, i) => new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate() + i, sa, dk))
+      .map(tarih => ({ kod: gunKodu(tarih), tarih }))
+      .filter(({ kod, tarih }) => tarih > simdi && !gunler[kod]);
+  }
+
   // Bugün ya da dün biten kesintisiz gün sayısı.
   function seri(gunler, bugun) {
     let kod = gunler[bugun] ? bugun : oncekiGun(bugun), n = 0;
@@ -638,6 +662,16 @@
     return sinifAcik(b.sinif, yildiz) && sinifBolumleri(b.sinif).find(j => !yildiz[BOLUMLER[j].id]) === i;
   }
 
+  // Kasaba defteri: çözülen bölümlerde geçen herkes tanıdıktır. Tanışma sırasıyla döner.
+  function defter(yildiz) {
+    const ilk = new Map(), tanidik = new Set();
+    BOLUMLER.forEach((b, i) => kadro(b).forEach(k => {
+      if (!ilk.has(k)) ilk.set(k, i + 1);
+      if (yildiz[b.id]) tanidik.add(k);
+    }));
+    return [...ilk].map(([k, no]) => ({ k, tanidik: tanidik.has(k), bolum: no }));
+  }
+
   // İlk sürüm yıldızları bölüm numarasıyla tutuyordu; kimliklere taşı.
   const ESKI_SIRA = ['kedi', 'iki-kedi', 'kedi-kacti', 'simit', 'balon', 'ayi', 'kek', 'tavuk', 'keci', 'kibrit', 'ari', 'salon'];
   function kayitYukselt(kayit) {
@@ -651,7 +685,7 @@
   const api = {
     KARAKTERLER, SINIFLAR, GEREKEN, BOLUMLER, ZIT, OLUMSUZ, BENZER, BUYUK, ADLAR,
     TURLER, fisilda, kur, bolum, yazi, esit, cumle, kosulMetni, kosulBozuk, siralamalar, zorluk,
-    gunKodu, gunTarihi, oncekiGun, gunluk, seri, sinifBolumleri, cozulen, sinifAcik, bolumAcik, kayitYukselt,
+    gunKodu, gunTarihi, oncekiGun, gunluk, seri, hatirlatmalar, defter, sinifBolumleri, cozulen, sinifAcik, bolumAcik, kayitYukselt,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Dedikodu = api;

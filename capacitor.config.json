@@ -5,5 +5,11 @@
   "backgroundColor": "#2a1736",
   "android": {
     "backgroundColor": "#2a1736"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_dedikodu",
+      "iconColor": "#FF5B4A"
+    }
   }
 }
