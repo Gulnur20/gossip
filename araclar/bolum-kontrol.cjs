@@ -27,15 +27,19 @@ D.BOLUMLER.forEach((ham, i) => {
   const b = D.bolum(i);
   const z = D.zorluk(b);
   if (ham.sinif !== D.BOLUMLER[i - 1]?.sinif) { console.log(`\n${b.sinif?.ad} — ${b.sinif?.yer}`); onceki = null; }
-  console.log(`${String(b.no).padStart(2)}. ${b.baslik.padEnd(24)} ${(D.TURLER[b.tur].kisa || '').padEnd(5)} ${D.yazi(b.bas).padEnd(26)} → ${D.yazi(b.hedef).padEnd(30)} çözüm ${z.dogru}/${z.toplam}, zorluk ${z.bit.toFixed(1)}`);
+  console.log(`${String(b.no).padStart(2)}. ${b.baslik.padEnd(24)} ${D.turEtiketi(ham).padEnd(5)} ${D.yazi(b.bas).padEnd(26)} → ${D.yazi(b.hedef).padEnd(30)} çözüm ${z.dogru}/${z.toplam}, zorluk ${z.bit.toFixed(1)}`);
   turler[b.tur] = (turler[b.tur] || 0) + 1;
   ortakDenetim(b, z, ham.cozum);
   sorun(!b.sinif, `bilinmeyen sınıf: ${ham.sinif}`);
   sorun(!ham.id || !b.baslik || !b.hikaye || !b.son, 'kimlik ya da hikâye metni eksik');
   sorun(b.yeniler.length > 2, `aynı anda ${b.yeniler.length} yeni karakter`);
   sorun(z.dogru === z.toplam, 'hangi sıra olursa olsun kazanılıyor');
+  for (const [k, K] of Object.entries(D.KARAKTERLER)) {
+    sorun([b.hikaye, b.ipucu].some(m => m.includes(K.ad)) && !b.kisiler.includes(k), `hikâyede adı geçen ${K.ad} kadroda yok`);
+  }
   // Tersine bölümün zorluğu aynı ölçekte değil, sıralamaya katılmaz.
   if (b.tur === 'ters') return;
+  sorun(i > 1 && z.bit < 4.5, 'fazla kolay'); // ilk iki bölüm öğretici
   (zorluklar[ham.sinif] ||= []).push(z.bit);
   sorun(onceki && b.kisiler.length < onceki.kisi, 'öncekinden daha az kişi');
   sorun(onceki && b.kisiler.length === onceki.kisi && z.bit < onceki.bit - 1e-9, 'öncekinden daha kolay');

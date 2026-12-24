@@ -587,12 +587,12 @@ function anaCiz() {
       ${not ? `<p>${not}</p>` : ''}
       <div class="izgara">${bolumler.map(i => {
         const { id, baslik, tur = 'sira' } = D.BOLUMLER[i];
-        const T = D.TURLER[tur];
+        const T = D.TURLER[tur], etiket = D.turEtiketi(D.BOLUMLER[i]);
         const y = yildiz[id] || 0;
         const kilit = !D.bolumAcik(i, yildiz);
         return `<button class="bt ${kilit ? 'kilit' : y ? '' : 'siradaki'}" data-i="${i}" ${kilit ? 'disabled' : ''}
           aria-label="Bölüm ${i + 1}, ${T.ad ? `${T.ad}, ` : ''}${kilit ? 'kilitli' : `${esc(baslik)}, ${y} yıldız`}">
-          ${T.kisa ? `<em>${T.kisa}</em>` : ''}<b>${i + 1}</b><small>${kilit ? KILIT : yildizYazi(y)}</small></button>`;
+          ${etiket ? `<em>${etiket}</em>` : ''}<b>${i + 1}</b><small>${kilit ? KILIT : yildizYazi(y)}</small></button>`;
       }).join('')}</div></details>`;
   }).join('');
 }
@@ -605,7 +605,7 @@ function nasilAc() {
       <li>Sondaki Muhtar <b>hedef cümleyi</b> duyarsa kazanırsın.</li>
     </ol>
     <dl class="turler">
-      <dt>+1</dt><dd>Bir kişi fazla, onu dışarıda bırak.</dd>
+      <dt>+1</dt><dd>Yerden çok kişi var. Yazan sayı kadarını dışarıda bırak.</dd>
       <dt>kural</dt><dd>Sıra ayrıca bir şarta uymalı.</dd>
       <dt>ters</dt><dd>Sonuç belli, ilk cümleyi bul.</dd>
     </dl>
@@ -637,7 +637,7 @@ function oyunAc(hangi, ustYazi, eski = {}) {
   $('hedefBaslik').textContent = tersMi() ? 'Muhtarın duyduğu' : 'Hedef';
   $('basC').innerHTML = cumleHTML(b.bas);
   $('hedefC').innerHTML = cumleHTML(b.hedef);
-  $('ipucu').textContent = [T.aciklama, b.ipucu].filter(Boolean).join(' ');
+  $('ipucu').textContent = [b.aciklama, b.ipucu].filter(Boolean).join(' ');
   $('ipucu').hidden = !$('ipucu').textContent;
   goster('oyun');
   sureIsle(); // önceki bölümün saati bir an bile görünmesin
