@@ -1,6 +1,6 @@
 {
   "name": "dedikodu",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Kulaktan kulağa bulmaca oyunu",
   "scripts": {
@@ -8,7 +8,7 @@
     "fontlar": "node araclar/fontlari-kopyala.cjs",
     "esitle": "npx cap sync android",
     "imza": "powershell -NoProfile -ExecutionPolicy Bypass -File araclar/imza-olustur.ps1",
-    "apk": "npx cap sync android && cd android && .\\gradlew.bat assembleRelease",
+    "apk": "npm version patch --no-git-tag-version && npx cap sync android && cd android && .\\gradlew.bat assembleRelease",
     "apk-deneme": "npx cap sync android && cd android && .\\gradlew.bat assembleDebug"
   },
   "dependencies": {

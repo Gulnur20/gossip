@@ -16,8 +16,10 @@ Android 8.0 veya üstü gerekir. Telefon ilk kurulumda bilinmeyen kaynaklardan y
 - Her biri cümleyi farklı bozan 18 karakter
 - Kolay bölümlerde laf, sen kişileri dizdikçe adım adım görünür
 - Her gün yeni bir bulmaca: Günün dedikodusu
+- Arkadaşına meydan oku: kendi bulmacanı kur, kısa bir kodla gönder
 - Her bölümde 1 ipucu hakkı, 3 yıldız ve en iyi süre kaydı
 - Takılınca atlayabilmen için her sınıfta sıradaki 3 bölüm açık
+- Yarım bıraktığın bölüm kaldığın gibi bekler
 - İnternetsiz oynanır
 
 Bazı bölümlerin ek kuralı vardır:
@@ -26,6 +28,7 @@ Bazı bölümlerin ek kuralı vardır:
 |---|---|
 | +1, +2 | Yerden çok kişi var, fazla olanları dışarıda bırak |
 | kural | Sıra ayrıca bir şarta uymalı |
+| kayıp | Sıranın bir kısmı belli, boş yerlere kimlerin geleceğini bul |
 | ters | Sonuç belli, ilk cümleyi bul |
 
 ## Geliştirme
@@ -38,7 +41,7 @@ APK derlemek için Node.js 24 veya üstü, JDK 21 ve Android SDK gerekir.
 npm install
 npm run kontrol      # bütün bölümlerin çözülebildiğini ve zorluk sırasını denetler
 npm run apk-deneme   # deneme APK'sı derler
-npm run apk          # imzalı APK derler, önce "npm run imza" ile anahtar oluşturulmalı
+npm run apk          # sürümü artırıp imzalı APK derler, önce "npm run imza" ile anahtar oluşturulmalı
 ```
 
 - `www/logic.js`: oyun kuralları, karakterler ve bölümler

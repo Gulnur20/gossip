@@ -14,14 +14,18 @@ if (imzaAyari.exists()) {
     imzaAyari.withInputStream { imza.load(it) }
 }
 
+// Sürüm tek yerde, package.json'da durur. "npm run apk" her seferinde son haneyi artırır.
+def surum = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def surumKodu = surum.tokenize('.').collect { it as int }.with { it[0] * 10000 + it[1] * 100 + it[2] }
+
 android {
     namespace = "com.gulnur20.dedikodu"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.gulnur20.dedikodu"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode surumKodu
+        versionName surum
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

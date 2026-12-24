@@ -12,14 +12,16 @@ function ortakDenetim(b, z, cozum) {
   sorun(b.hedef.sayi > 9999, 'hedef sayı çok büyük');
   sorun(Object.values(b.kurallar).some(k => /undefined/.test(k)), 'sözlükte eksik kelime');
   sorun(b.kosullar.some(k => /undefined/.test(D.kosulMetni(k))), 'koşul metni bozuk');
-  sorun((b.tur === 'fazla') !== (b.kisiler.length > b.yer), 'fazla kişi sayısı yanlış');
+  sorun(['fazla', 'kayip'].includes(b.tur) !== (b.kisiler.length > b.yer), 'fazla kişi sayısı yanlış');
+  sorun((b.tur === 'kayip') !== !!b.sabit, 'yeri belli kişiler eksik ya da fazla');
   sorun((b.tur === 'kural') !== (b.kosullar.length > 0), 'koşul eksik ya da fazla');
   if (b.tur === 'ters') {
     sorun(b.secenek.sayi.length < 4, 'sayı seçeneği az');
     sorun(Object.values(b.secenek).flat().includes(undefined), 'boş seçenek');
   }
+  const adaylar = b.kisiler.slice(0, b.aday);
   // İki kişilik ilk bölümde iki sıradan biri zaten doğru.
-  sorun(b.tur !== 'ters' && b.yer > 2 && [b.kisiler, b.kisiler.slice().reverse()].some(l => D.esit(D.fisilda(b.bas, l.slice(0, b.yer)).at(-1), b.hedef)), 'listeye sırayla basınca çözülüyor');
+  sorun(b.tur !== 'ters' && !b.meydan && b.yer > 2 && [adaylar, adaylar.slice().reverse()].some(l => D.esit(D.fisilda(b.bas, D.yerlestir(b.sabit, l).slice(0, b.yer)).at(-1), b.hedef)), 'listeye sırayla basınca çözülüyor');
   if (cozum) sorun(b.kosullar.some(k => D.kosulBozuk(k, cozum, b.yer)), 'yazılı çözüm koşula uymuyor');
 }
 
@@ -40,7 +42,18 @@ D.BOLUMLER.forEach((ham, i) => {
     sorun([b.hikaye, b.ipucu].some(m => m.includes(K.ad)) && !b.kisiler.includes(k), `hikâyede adı geçen ${K.ad} kadroda yok`);
   }
   // Tersine bölümün zorluğu aynı ölçekte değil, sıralamaya katılmaz.
-  if (b.tur === 'ters') return;
+  if (b.tur === 'ters') {
+    sorun(b.secenek.sayi.length !== { kolay: 5, orta: 8, zor: 12, cokzor: 12 }[ham.sinif], 'sayı seçeneği sınıfa uymuyor');
+    sorun(z.dogru !== 1, 'birden çok doğru cümle var');
+    return;
+  }
+  // Kayıp kişi bölümünde deneme sayısı baştan az; kendi alt sınırı var.
+  if (b.tur === 'kayip') {
+    sorun(z.bit < { orta: 5.5, zor: 8, cokzor: 9 }[ham.sinif], 'kayıp kişi bölümü fazla kolay');
+    sorun(new Set(b.kisiler).size !== b.kisiler.length, 'aynı kişi iki kez var');
+    sorun(ham.kayip.some(s => !(s in ham.cozum)), 'kayıp yer sıranın dışında');
+    return;
+  }
   sorun(i > 1 && z.bit < 4.5, 'fazla kolay'); // ilk iki bölüm öğretici
   (zorluklar[ham.sinif] ||= []).push(z.bit);
   sorun(onceki && b.kisiler.length < onceki.kisi, 'öncekinden daha az kişi');
@@ -118,7 +131,7 @@ D.BOLUMLER.forEach((ham, i) => {
 D.BOLUMLER.forEach((ham, i) => {
   const b = D.bolum(i);
   let n = 0;
-  for (const p of D.siralamalar(b.kisiler, b.yer)) {
+  for (const p of b.tur === 'ters' ? D.siralamalar(b.kisiler) : D.siralar(b)) {
     if (++n > 60) break;
     const c = D.fisilda(b.bas, p).at(-1);
     if (D.esit(c, b.hedef)) continue;
@@ -127,6 +140,36 @@ D.BOLUMLER.forEach((ham, i) => {
   }
 });
 sorun(['kedi', 'davul', 'balon', 'torba', 'kibrit'].map(D.soru).join() !== 'kedi mi,davul mu,balon mu,torba mı,kibrit mi', 'soru eki yanlış');
+
+// Meydan okuma: kurulan her bulmaca koddan aynen geri gelmeli, bozuk kod kabul edilmemeli.
+const ayni = (a, b) => D.yazi(a.bas) === D.yazi(b.bas) && D.yazi(a.hedef) === D.yazi(b.hedef) && a.kisiler.join() === b.kisiler.join();
+sorun([D.KOD_ADLAR, D.KOD_NESNELER, D.KOD_FIILLER, D.KOD_KISILER].some(l => new Set(l).size !== l.length || l.length > 32), 'kod listesi bozuk');
+sorun(Object.keys(D.KARAKTERLER).some(k => !D.KOD_KISILER.includes(k)), 'kod listesinde eksik karakter var');
+sorun(D.KOD_NESNELER.some(n => D.meydanFiiller(n).some(f => !D.KOD_FIILLER.includes(f))), 'kod listesinde eksik fiil var');
+// Listelerin sırası değişirse eski kodlar başka bulmaca açar; bu kod hep aynı kalmalı.
+const eskiKod = D.meydanAc('PNYE-VT2A-TDHL')?.b;
+sorun(!eskiKod || D.yazi(eskiKod.bas) !== 'Burak 12 kedi buldu' || D.yazi(eskiKod.hedef) !== 'Buket 911 kedi kaybetti', 'eski meydan okuma kodu bozulmuş');
+const al = d => d[Math.floor(Math.random() * d.length)];
+let meydan = 0, kacan = 0, bozuk = 0;
+for (let i = 0; i < 1500; i++) {
+  const nesne = al(D.KOD_NESNELER), havuz = D.meydanKisiler(nesne).slice().sort(() => Math.random() - 0.5);
+  const m = D.meydanKur({ bas: [al(D.KOD_ADLAR), 1 + Math.floor(Math.random() * D.MEYDAN_SAYI), nesne, al(D.meydanFiiller(nesne))], cozum: havuz.slice(0, 3 + i % 4) });
+  if (m.hata) continue;
+  meydan++;
+  const { b } = m, kod = b.id, metin = D.meydanMetni(b, m.bit);
+  if (meydan < 60) ortakDenetim(b, D.zorluk(b));
+  sorun(!/^[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{2,4}(-[2-9A-Z]{1,2})?$/.test(kod), `kod biçimi bozuk: ${kod}`);
+  sorun([metin, kod, kod.toLowerCase().replace(/-/g, ' ')].some(x => { const y = D.meydanAc(x)?.b; return !y || !ayni(b, y) || y.id !== kod; }), `${kod} geri çözülemiyor`);
+  sorun(b.kisiler.some(k => metin.includes(D.KARAKTERLER[k].ad)), `${kod}: mesaj kişileri ele veriyor`);
+  const j = al([0, 1, 2, 3, 5, 6, 7, 8]), h = al([...'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'].filter(x => x !== kod[j]));
+  bozuk++;
+  if (D.meydanAc(kod.slice(0, j) + h + kod.slice(j + 1))) kacan++;
+}
+sorun(meydan < 700, 'meydan okuma bulmacası kurulamıyor');
+sorun(kacan > bozuk / 100, `yanlış yazılan ${bozuk} kodun ${kacan} tanesi kabul edildi`);
+sorun(['', 'merhaba nasılsın', 'ABCD-EFGH-JKLM'].some(D.meydanAc), 'kod olmayan yazı kabul ediliyor');
+const dene = (sayi, ...cozum) => D.meydanKur({ bas: ['Ali', sayi, 'kedi', 'buldu'], cozum }).hata;
+sorun(![dene(5, 'cimri', 'comert'), dene(1, 'cimri', 'abartan', 'comert'), dene(9, 'tersci', 'dalgin', 'sagir')].every(Boolean), 'geçersiz bulmaca kurulabiliyor');
 
 // Günün dedikodusu: iki yıl boyunca her gün.
 let kod = '2028-12-31', enUzun = 0, farkli = new Set(), aralikDisi = 0;
@@ -149,6 +192,7 @@ sorun(farkli.size < 735, 'günlük bulmacalar tekrar ediyor');
 sorun(aralikDisi, `${aralikDisi} günlük bulmaca fazla kolay`);
 
 console.log(`${idler.length} bölüm (${Object.entries(turler).map(([t, n]) => `${t} ${n}`).join(', ')}), ${kullanilan.size} karakter, ortalama zorluk: ${ort.map(o => o.toFixed(1)).join(' < ')}`);
+console.log(`${meydan} meydan okuma kodu gidip geldi, yanlış yazılan ${bozuk} kodun ${kacan} tanesi fark edilmedi`);
 console.log(`740 günlük bulmaca, ${farkli.size} farklı, en uzun üretim ${enUzun.toFixed(0)} ms`);
 console.log(hata ? `${hata} sorun var` : 'Sorun yok');
 process.exit(hata ? 1 : 0);

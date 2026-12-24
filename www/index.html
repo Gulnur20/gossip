@@ -28,7 +28,7 @@ button:focus-visible{outline:3px solid var(--card);outline-offset:2px}
 .baslik p{margin:4px 0 0;color:var(--soft)}
 .devam{display:block;width:100%;margin:0 0 20px;padding:12px 16px 14px;line-height:1.15}
 .devam small{display:block;font:700 15px/1.3 Nunito,sans-serif}
-.menu{display:grid;grid-template-columns:1.25fr 1.25fr 1fr;gap:8px;margin:0 0 18px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
 .menu button{min-height:48px;padding:4px 6px;border-radius:14px;background:var(--bg2);font-size:14px;font-weight:700;line-height:1.2}
 .sinif{--renk:var(--ok);border-top:2px solid var(--line);padding:4px 0}
 .sinif.orta{--renk:var(--card)}
@@ -96,6 +96,8 @@ summary::-webkit-details-marker{display:none}
 .hedef-sabit small{font-size:13px;font-weight:800;opacity:.75}
 .hedef-sabit .c{font-size:16px}
 
+.serit .belli::before{content:"";pointer-events:none;z-index:1;position:absolute;inset:0;border-radius:50%;border:3px solid var(--soft)}
+.kisi.belli{background:none;border-color:var(--line)}
 .serit .kilitli::before{content:"";pointer-events:none;z-index:1;position:absolute;inset:0;border-radius:50%;border:3px solid var(--ok)}
 .kisi.secili.ipuclu{border-color:var(--ok)}
 .kisi.secili.ipuclu .no{background:var(--ok);border-color:var(--ok);color:var(--cardink)}
@@ -150,6 +152,28 @@ button.kisi:active{transform:scale(.98)}
 .defter b{display:block;font-size:14px;line-height:1.3;color:var(--card);margin:2px 0 4px}
 .defter p{margin:0;font-size:15px;line-height:1.35;color:var(--soft)}
 .defter .gizli{background:none;border:2px dashed var(--line);padding:10px}
+
+/* Meydan okuma */
+#meydan{padding-bottom:230px}
+#meydan h3{font-size:22px;margin:22px 0 4px}
+#meydan .ust+h3{margin-top:0}
+#meydan p{margin:0 0 10px;font-size:15px;line-height:1.35;color:var(--soft)}
+#meydan .ust p{margin:0;font-size:14px}
+.kod-gir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.kod-gir .btn{flex:none}
+.giris{width:100%;min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--ink);font:700 17px/1.3 Nunito,sans-serif;padding:10px 12px;-webkit-user-select:text;user-select:text}
+.giris:focus-visible{outline:3px solid var(--card);outline-offset:1px}
+.giris::placeholder{color:var(--soft);opacity:.8;font-weight:500}
+textarea.giris{display:block;height:54px;resize:none}
+.kurgu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.kurgu label{font-size:13px;font-weight:700;color:var(--soft)}
+.acilan{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.acilan button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;background:var(--bg2);border-radius:14px;padding:6px 12px;font-weight:700}
+.acilan span{flex:1}
+.acilan small{font-size:14px;color:var(--card)}
+.meydan-ozet{display:block!important;background:var(--bg2);border-radius:16px;padding:8px 12px;min-height:66px}
+.meydan-ozet small{display:block;font-size:13px;font-weight:700;line-height:1.35;color:var(--soft)}
+#meydanBar{background:linear-gradient(transparent,var(--bg) 14px);gap:10px}
 
 .ust>div{flex:1}
 .ayar{display:flex;align-items:center;gap:12px;min-height:56px;text-align:left;font-weight:700;border-bottom:1px solid rgba(42,23,54,.15)}
@@ -254,6 +278,7 @@ button.kisi:active{transform:scale(.98)}
   <button class="gunluk" id="gunluk"></button>
   <button class="btn ana devam" id="devam"></button>
   <nav class="menu">
+    <button id="meydanAc">Arkadaşına meydan oku</button>
     <button id="nasil">Nasıl oynanır?</button>
     <button id="defterAc">Kasaba defteri</button>
     <button id="ayarlar">Ayarlar</button>
@@ -292,6 +317,32 @@ button.kisi:active{transform:scale(.98)}
   </div>
   <ul class="defter" id="defterListe"></ul>
 </section>
+
+<section class="ekran" id="meydan">
+  <div class="ust">
+    <button class="geri" id="meydanGeri" aria-label="Ana ekrana dön"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div><p>Kendi dedikodunu çıkar</p><h2>Meydan oku</h2></div>
+  </div>
+  <h3>Sana kod mu geldi?</h3>
+  <form class="kod-gir" id="kodFormu">
+    <textarea class="giris" id="kodGiris" aria-label="Kod ya da gelen mesaj" placeholder="Kodu ya da mesajı yapıştır" autocapitalize="characters" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn ikinci" id="kodAc">Aç</button>
+  </form>
+  <ul class="acilan" id="acilan"></ul>
+  <h3>Kendin kur</h3>
+  <p>Cümleyi seç, sonra kişilere duyacakları sırayla dokun. Sıra mesajda yazmaz, onu bulmak arkadaşına kalır.</p>
+  <div class="kurgu" id="kurgu"></div>
+  <div class="kisiler" id="kurguKisiler"></div>
+</section>
+
+<div class="alt-bar" id="meydanBar" hidden>
+  <div class="meydan-ozet" id="meydanOzet" aria-live="polite"></div>
+  <div>
+    <button class="btn ikinci" id="kurguTemizle">Temizle</button>
+    <button class="btn ikinci" id="kurguDene">Dene</button>
+    <button class="btn ana" id="kurguGonder">Gönder</button>
+  </div>
+</div>
 
 <div class="alt-bar" id="altBar" hidden>
   <span class="saat" id="saat" role="timer" aria-label="Geçen süre">0:00</span>
@@ -500,8 +551,10 @@ function ayarlarAc() {
       <input type="checkbox" role="switch" id="ayarHatirlat" ${kayit.hatirlat ? 'checked' : ''} ${Bildirim ? '' : 'disabled'}></label>
     <label class="ayar" id="saatSatiri" ${kayit.hatirlat ? '' : 'hidden'}><span>Hatırlatma saati</span><input type="time" id="ayarSaat" value="${esc(kayit.saat || SAAT)}" required></label>
     <p class="not" id="ayarNot" role="status">${Bildirim ? '' : 'Hatırlatma yalnızca telefon uygulamasında çalışır.'}</p>
+    <p class="not" id="surum"></p>
     <button class="btn ana" id="kapat">Tamam</button>`;
   perdeAc();
+  window.Capacitor?.Plugins?.App?.getInfo?.().then(x => { if ($('surum')) $('surum').textContent = `Sürüm ${x.version}`; }).catch(() => {});
 }
 async function ayarDegisti(e) {
   const { id, checked, value } = e.target;
@@ -547,6 +600,8 @@ function defterCiz() {
 
 // ---------- Durum ----------
 // gun: günün dedikodusu açıksa tarihi
+// meydan: arkadaşın bulmacası açıksa kodu
+// bitti: çözüldü, yarım kalmış sayılmaz
 // sira: yerlere oturan kişilerin numarası, boş yer null
 // secim: tersine bölümde seçilen kelimeler
 // sure: bu bölümde düşünerek geçen süre (ms)
@@ -570,6 +625,8 @@ function sureIsle() {
 setInterval(sureIsle, 250);
 
 const tersMi = () => b.tur === 'ters';
+// Kayıp kişi bölümünde yeri baştan belli olan kişi
+const belliMi = i => !!b.sabit && i >= b.aday;
 function kisiAdi(i) {
   const k = b.kisiler[i];
   const kac = b.kisiler.slice(0, i).filter(x => x === k).length;
@@ -623,9 +680,10 @@ function anaCiz() {
         const T = D.TURLER[tur], etiket = D.turEtiketi(D.BOLUMLER[i]);
         const y = yildiz[id] || 0;
         const kilit = !D.bolumAcik(i, yildiz);
+        const yarim = !y && !kilit && kayit.yarim?.[id];
         return `<button class="bt ${kilit ? 'kilit' : y ? '' : 'siradaki'}" data-i="${i}" ${kilit ? 'disabled' : ''}
-          aria-label="Bölüm ${i + 1}, ${T.ad ? `${T.ad}, ` : ''}${kilit ? 'kilitli' : `${esc(baslik)}, ${y} yıldız`}">
-          ${etiket ? `<em>${etiket}</em>` : ''}<b>${i + 1}</b><small>${kilit ? KILIT : yildizYazi(y)}</small></button>`;
+          aria-label="Bölüm ${i + 1}, ${T.ad ? `${T.ad}, ` : ''}${kilit ? 'kilitli' : `${esc(baslik)}, ${yarim ? 'yarım kaldı' : `${y} yıldız`}`}">
+          ${etiket ? `<em>${etiket}</em>` : ''}<b>${i + 1}</b><small>${kilit ? KILIT : yarim ? 'yarım' : yildizYazi(y)}</small></button>`;
       }).join('')}</div></details>`;
   }).join('');
 }
@@ -638,11 +696,12 @@ function nasilAc() {
       <li>Sondaki Muhtar <b>hedef cümleyi</b> duyarsa kazanırsın.</li>
       <li>Kolay bölümlerde laf, sen dizdikçe adım adım görünür.</li>
       <li>Her bölümde <b>1 ipucu</b> hakkın var. Yerleştirdiği kişi kesin doğrudur.</li>
-      <li>Takılırsan atla: sıradaki 3 bölüm hep açık.</li>
+      <li>Takılırsan atla: sıradaki 3 bölüm hep açık. Yarım bıraktığın bölüm öylece bekler.</li>
     </ol>
     <dl class="turler">
       <dt>+1</dt><dd>Yerden çok kişi var. Yazan sayı kadarını dışarıda bırak.</dd>
       <dt>kural</dt><dd>Sıra ayrıca bir şarta uymalı.</dd>
+      <dt>kayıp</dt><dd>Sıranın bir kısmı belli, boş yerleri doldur.</dd>
       <dt>ters</dt><dd>Sonuç belli, ilk cümleyi bul.</dd>
     </dl>
     <button class="btn ana" id="anladim">Anladım</button>`;
@@ -658,12 +717,48 @@ function gunlukAc(gun, eski) {
   b = D.gunluk(gun);
   oyunAc({ bolum: -1, gun }, D.gunTarihi(gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }), eski);
 }
-function oyunAc(hangi, ustYazi, eski = {}) {
+function meydanOyna(bulmaca, eski) {
+  b = bulmaca;
+  // Son açılan başa gelir, eskiler silinir.
+  const { [b.id]: y = 0, ...digerleri } = kayit.meydan || {};
+  const liste = Object.entries({ [b.id]: y, ...digerleri });
+  for (const [kod] of liste.splice(MEYDAN_LISTE)) for (const alan of ['yarim', 'ipucu', 'sure']) delete kayit[alan]?.[kod];
+  kayit.meydan = Object.fromEntries(liste);
+  kaydet();
+  oyunAc({ bolum: -1, gun: null, meydan: b.id }, 'Meydan okuma', eski);
+}
+
+// ---------- Yarım kalan bölüm ----------
+// Dizilen kişiler, deneme sayısı ve süre her değişiklikte kaydedilir; çıkınca da uygulama kapanınca da durur.
+// Bölüm güncellemeyle değiştiyse imza tutmaz, yarım kalan atılır.
+const yarimImza = () => [D.yazi(b.hedef), b.yer, b.aday, ...b.kisiler].join();
+function yarimSakla() {
+  if (durum.ekran !== 'oyun' || durum.bitti) return;
+  const oynandi = durum.deneme || durum.yardim || (tersMi()
+    ? ALANLAR.some(a => b.secenek[a].length > 1 && durum.secim[a] !== undefined)
+    : durum.sira.some(i => i !== null && !belliMi(i)));
+  const yarim = { ...kayit.yarim };
+  delete yarim[b.id];
+  // Geçmiş günlerin bulmacasına dönülemez.
+  for (const k of Object.keys(yarim)) if (/^\d{4}-\d\d-\d\d$/.test(k) && k !== D.gunKodu(new Date())) delete yarim[k];
+  if (oynandi) yarim[b.id] = { imza: yarimImza(), sira: durum.sira, secim: durum.secim, deneme: durum.deneme, sure: Math.round(durum.sure) };
+  kayit.yarim = yarim;
+  kaydet();
+}
+function yarimBul() {
+  const y = kayit.yarim?.[b.id];
+  if (y?.imza !== yarimImza()) return {};
+  const secim = tersMi() ? Object.fromEntries(Object.entries(y.secim || {}).filter(([a, x]) => b.secenek[a]?.includes(x))) : {};
+  return { ...y, secim };
+}
+
+function oyunAc(hangi, ustYazi, eski = yarimBul()) {
   const T = D.TURLER[b.tur];
   sonAdimlar = null;
+  let belli = b.aday;
   durum = {
     ekran: 'oyun', ...hangi, deneme: eski.deneme || 0, yardim: 0, kilit: null, sure: eski.sure || 0, secim: eski.secim || {},
-    sira: Array.from({ length: b.yer }, (_, s) => (tersMi() ? s : eski.sira?.[s] ?? null)),
+    sira: Array.from({ length: b.yer }, (_, s) => (tersMi() ? s : b.sabit?.[s] ? belli++ : eski.sira?.[s] ?? null)),
   };
   if (tersMi()) secimiHazirla();
   ipucuYukle();
@@ -701,7 +796,7 @@ function kisiSatiri(i, vurgu) {
   const ipuclu = s >= 0 && durum.kilit?.s === s;
   const ic = `<span class="yuz">${yuzu(i)}</span>
     <span><b>${esc(kisiAdi(i))}${b.yeniler.includes(k) ? '<span class="yeni">Yeni</span>' : ''}${ipuclu ? '<span class="rozet">İpucu</span>' : ''}</b><small>${esc(b.kurallar[k])}</small></span>`;
-  if (tersMi()) return `<div class="kisi">${ic}<span class="no">${s + 1}</span></div>`;
+  if (tersMi() || belliMi(i)) return `<div class="kisi ${belliMi(i) ? 'belli' : ''}">${ic}<span class="no">${s + 1}</span></div>`;
   return `<button class="kisi ${s >= 0 ? 'secili' : ''} ${ipuclu ? 'ipuclu' : ''} ${s >= 0 && s === vurgu ? 'vurgu' : ''}" data-i="${i}" aria-pressed="${s >= 0}" ${s < 0 && siraDolu() ? 'disabled' : ''}>
     ${ic}<span class="no">${s >= 0 ? s + 1 : '+'}</span></button>`;
 }
@@ -714,7 +809,7 @@ function oyunCiz(vurgu = -1) {
   if (!tersMi()) {
     $('serit').innerHTML = durum.sira.map((i, s) => (i === null
       ? `<li><span class="yuz bos">${s + 1}</span></li>`
-      : `<li class="${durum.kilit?.s === s ? 'kilitli' : ''}"><button class="yuz yer ${s === vurgu ? 'vurgu' : ''}" data-s="${s}" aria-label="${s + 1}. sırada ${esc(kisiAdi(i))}, ${durum.kilit?.s === s ? 'ipucu, yeri kesin' : 'çıkar'}">${yuzu(i)}</button></li>`)).join('')
+      : `<li class="${durum.kilit?.s === s ? 'kilitli' : belliMi(i) ? 'belli' : ''}"><button class="yuz yer ${s === vurgu ? 'vurgu' : ''}" data-s="${s}" aria-label="${s + 1}. sırada ${esc(kisiAdi(i))}, ${durum.kilit?.s === s ? 'ipucu, yeri kesin' : belliMi(i) ? 'yeri belli' : 'çıkar'}">${yuzu(i)}</button></li>`)).join('')
       + `<li><span class="yuz" role="img" aria-label="Muhtar, son kişi">${yuz('muhtar')}</span></li>`;
   }
 
@@ -738,7 +833,9 @@ function oyunCiz(vurgu = -1) {
       <ol>${sonAdimlar.map((x, s) => `<li><small>${esc(x.ad)}</small><span class="c">${cumleHTML(x.c, sonAdimlar[s - 1]?.c)}</span></li>`).join('')}</ol>`;
   }
 
-  const kisiler = b.kisiler.map((_, i) => kisiSatiri(i, vurgu)).join('');
+  const satirlar = b.kisiler.map((_, i) => kisiSatiri(i, vurgu));
+  if (b.sabit) satirlar.splice(b.aday, 0, '<h3>Yeri belli olanlar</h3>');
+  const kisiler = satirlar.join('');
   if (tersMi()) {
     $('basC').innerHTML = ALANLAR.map(a => `<i>${esc(durum.secim[a] ?? '?')}</i>`).join('');
     $('kisiler').innerHTML = `${ALANLAR.filter(a => b.secenek[a].length > 1).map(a => `<div class="alan" role="group" aria-label="${ALAN_SORU[a]}"><span>${ALAN_SORU[a]}</span><div>${
@@ -752,6 +849,7 @@ function oyunCiz(vurgu = -1) {
   $('yardim').disabled = durum.yardim >= IPUCU_HAKKI;
   $('yardim').textContent = `İpucu (${Math.max(0, IPUCU_HAKKI - durum.yardim)})`;
   ogret();
+  yarimSakla();
 }
 
 // İlk bölüm ilk kez oynanırken adım adım yol gösterir. Oyuncu başka yere dokunursa ona göre konuşur.
@@ -785,11 +883,16 @@ function dinleCiz(kisiler, adimlar, muhtarDuydu) {
 }
 
 function goster(e) {
+  sureIsle();
+  yarimSakla();
   durum.ekran = e;
   $('ana').classList.toggle('acik', e === 'ana');
   $('oyun').classList.toggle('acik', e === 'oyun');
   $('defter').classList.toggle('acik', e === 'defter');
+  $('meydan').classList.toggle('acik', e === 'meydan');
   $('altBar').hidden = e !== 'oyun';
+  $('meydanBar').hidden = e !== 'meydan';
+  if (e === 'meydan') meydanCiz();
   if (e === 'ana') anaCiz();
   if (e === 'defter') defterCiz();
   if (e === 'oyun') sesDugmesi();
@@ -810,6 +913,7 @@ async function fisilda() {
   oynuyor = true;
   atla = false;
   durum.deneme++;
+  yarimSakla(); // fısıltı sürerken uygulama kapansa da deneme sayılsın
   $('temizle').hidden = $('yardim').hidden = true;
   $('fisilda').textContent = 'Hızlı geç';
   $('fisilda').classList.remove('parmak');
@@ -849,7 +953,7 @@ function ipucuHarca(kilit) {
 function ipucuYukle() {
   const kilit = kayit.ipucu?.[b.id];
   if (!kilit) return;
-  const gecerli = tersMi() ? b.secenek[kilit.a]?.length > 1 : kilit.k && b.kisiler.includes(kilit.k) && cozumBul(p => p[kilit.s] === kilit.k);
+  const gecerli = tersMi() ? b.secenek[kilit.a]?.length > 1 : kilit.k && b.kisiler.includes(kilit.k) && !b.sabit?.[kilit.s] && cozumBul(p => p[kilit.s] === kilit.k);
   if (!gecerli) { delete kayit.ipucu[b.id]; kaydet(); return; }
   durum.yardim = 1;
   durum.kilit = kilit;
@@ -858,11 +962,12 @@ function ipucuYukle() {
   durum.sira = durum.sira.map((x, s) => (s === kilit.s ? i : x === i ? null : x));
 }
 function cozumBul(uygun) {
-  for (const p of D.siralamalar(b.kisiler, b.yer)) {
+  for (const p of D.siralar(b)) {
     if (uygun(p) && !b.kosullar.some(k => D.kosulBozuk(k, p, b.yer)) && D.esit(D.fisilda(b.bas, p).at(-1), b.hedef)) return p;
   }
   return null;
 }
+const belliUyar = i => bildir(`${kisiAdi(i)} orada duracak, yeri belli.`);
 const kilitUyar = () => bildir('Bu ipucuydu, yeri kesin doğru.');
 // Oyuncunun sırasına en çok benzeyen çözümü bulur, oradaki ilk yanlış yeri düzeltir.
 function yardimEt() {
@@ -877,7 +982,7 @@ function yardimEt() {
   }
   const simdi = siradakiler();
   let en = null, puan = -1;
-  for (const p of D.siralamalar(b.kisiler, b.yer)) {
+  for (const p of D.siralar(b)) {
     const ayni = p.filter((k, s) => k === simdi[s]).length;
     if (ayni <= puan || b.kosullar.some(k => D.kosulBozuk(k, p, b.yer))) continue;
     if (D.esit(D.fisilda(b.bas, p).at(-1), b.hedef)) { en = p; puan = ayni; }
@@ -909,18 +1014,20 @@ function sonuc(son) {
   const sure = Math.max(1, Math.floor(durum.sure / 1000));
   const tepki = kazandi ? [] : D.tepkiler(b, son, durum.deneme, D.defter(kayit.yildiz).filter(x => x.tanidik).map(x => x.k));
   const paylasimKur = yildiz => {
-    const baslik = durum.gun ? `Günün dedikodusu, ${D.gunTarihi(durum.gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : `Bölüm ${b.no}: ${b.baslik}`;
+    const baslik = durum.meydan ? 'Arkadaşımın bulmacası' : durum.gun ? `Günün dedikodusu, ${D.gunTarihi(durum.gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : `Bölüm ${b.no}: ${b.baslik}`;
     paylasim = D.paylasimMetni(b, baslik, { adimlar: sonAdimlar, kazandi, yildiz, deneme: durum.deneme, yardim: durum.yardim, sure, tepki });
   };
   if (kazandi) {
     const y = Math.min(enFazla(), durum.deneme === 1 ? 3 : durum.deneme <= 3 ? 2 : 1);
     const acikti = D.SINIFLAR.filter(s => D.sinifAcik(s.id, kayit.yildiz));
     const tanidik = D.defter(kayit.yildiz).filter(x => x.tanidik).length;
-    const defter = durum.gun ? kayit.gunluk : kayit.yildiz;
+    const defter = durum.meydan ? kayit.meydan : durum.gun ? kayit.gunluk : kayit.yildiz;
     defter[b.id] = Math.max(defter[b.id] || 0, y);
     // İpucuyla çözülen süre rekor sayılmaz.
     const eskiSure = kayit.sure?.[b.id];
     const rekor = !durum.yardim && (!eskiSure || sure < eskiSure);
+    durum.bitti = true;
+    if (kayit.yarim) delete kayit.yarim[b.id];
     if (kayit.ipucu) delete kayit.ipucu[b.id]; // çözüldü: yeniden oynarken hak tazelensin
     if (rekor) kayit.sure = { ...kayit.sure, [b.id]: sure };
     paylasimKur(y);
@@ -929,8 +1036,8 @@ function sonuc(son) {
     if (durum.gun) hatirlatmaKur();
     const yeniKisi = D.defter(kayit.yildiz).filter(x => x.tanidik).length - tanidik;
     const yeniSinif = D.SINIFLAR.find(s => !acikti.includes(s) && D.sinifAcik(s.id, kayit.yildiz));
-    const hepsi = !durum.gun && D.BOLUMLER.every(x => kayit.yildiz[x.id]);
-    const sonrakiVar = !durum.gun && D.bolumAcik(durum.bolum + 1, kayit.yildiz);
+    const hepsi = durum.bolum >= 0 && D.BOLUMLER.every(x => kayit.yildiz[x.id]);
+    const sonrakiVar = durum.bolum >= 0 && D.bolumAcik(durum.bolum + 1, kayit.yildiz);
     p.innerHTML = `<h2>Muhtar ilan etti!</h2>
       <div class="c">${cumleHTML(son, null, b.hedef)}</div>
       <div class="yildiz" role="img" aria-label="${y} yıldız">${'★'.repeat(y)}<span class="sonuk">${'★'.repeat(3 - y)}</span></div>
@@ -943,7 +1050,7 @@ function sonuc(son) {
       ${hepsi ? '<p><b>Bütün hikâyeleri çözdün!</b></p>' : ''}
       ${sonrakiVar ? '<button class="btn ana" id="sonraki">Sonraki bölüm</button>' : ''}
       ${durum.gun && Bildirim && !kayit.hatirlat ? '<button class="btn ana" id="hatirlat">Yarın hatırlat</button>' : ''}
-      <div class="ikili"><button class="btn ikinci" id="paylas">Paylaş</button><button class="btn ikinci" id="menuye">Bölümler</button></div>`;
+      <div class="ikili"><button class="btn ikinci" id="paylas">Paylaş</button><button class="btn ikinci" id="menuye">${durum.meydan ? 'Yeni bulmaca kur' : 'Bölümler'}</button></div>`;
     navigator.vibrate?.([30, 40, 60]);
   } else {
     cal('kaybet');
@@ -954,7 +1061,7 @@ function sonuc(son) {
       <p>Hedef: <b>${esc(D.yazi(b.hedef))}</b></p>
       <ul class="tepkiler">${tepki.map(({ k, soz }) => `<li><span class="yuz">${yuz(k)}</span><div><b>${esc(D.KARAKTERLER[k].ad)}</b><q>${esc(soz)}</q></div></li>`).join('')}</ul>
       <button class="btn ana" id="tekrar">${tersMi() ? 'Cümleyi değiştir' : 'Sırayı değiştir'}</button>
-      <div class="ikili"><button class="btn ikinci" id="paylas">Paylaş</button><button class="btn ikinci" id="menuye">Bölümler</button></div>`;
+      <div class="ikili"><button class="btn ikinci" id="paylas">Paylaş</button><button class="btn ikinci" id="menuye">${durum.meydan ? 'Yeni bulmaca kur' : 'Bölümler'}</button></div>`;
     navigator.vibrate?.(120);
   }
   perdeAc();
@@ -966,6 +1073,89 @@ function perdeAc() {
 }
 function perdeKapat() { $('perde').classList.remove('acik'); }
 function tekrarKur() { perdeKapat(); oyunCiz(); scrollTo(0, 0); }
+
+// ---------- Arkadaşına meydan okuma ----------
+const MEYDAN_LISTE = 10;
+let kurgu = { bas: ['Ali', 12, 'kedi', 'buldu'], cozum: [] };
+if (Array.isArray(kayit.kurgu?.cozum) && D.meydanFiiller(kayit.kurgu.bas?.[2])?.includes(kayit.kurgu.bas[3])) kurgu = kayit.kurgu;
+
+function meydanCiz() {
+  $('acilan').innerHTML = Object.entries(kayit.meydan || {}).map(([kod, y]) => {
+    const ham = D.kodCoz(kod);
+    return ham ? `<li><button data-kod="${kod}"><span>${esc(ham.bas.join(' '))}</span><small>${y ? yildizYazi(y) : kayit.yarim?.[kod] ? 'yarım' : 'Oyna'}</small></button></li>` : '';
+  }).join('');
+  kurguCiz();
+}
+function kurguCiz() {
+  const [kim, sayi, nesne, fiil] = kurgu.bas;
+  const sec = (alan, ad, liste, secili) => `<label>${ad}<select class="giris" data-alan="${alan}">${liste.map(x => `<option ${x === secili ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+  $('kurgu').innerHTML = sec(0, 'Kim?', D.KOD_ADLAR, kim)
+    + `<label>Kaç tane? (1-${D.MEYDAN_SAYI})<input class="giris" type="number" inputmode="numeric" min="1" max="${D.MEYDAN_SAYI}" data-alan="1" value="${sayi ?? ''}"></label>`
+    + sec(2, 'Ne?', D.KOD_NESNELER, nesne) + sec(3, 'Ne yaptı?', D.meydanFiiller(nesne), fiil);
+  kurguKisiCiz();
+}
+let kurulan = {};
+function kurguKisiCiz() {
+  const { bas, cozum } = kurgu, dolu = cozum.length >= D.MEYDAN_KISI[1];
+  const cumle = D.cumle(bas);
+  $('kurguKisiler').innerHTML = D.meydanKisiler(bas[2]).map(k => {
+    const s = cozum.indexOf(k);
+    return `<button class="kisi ${s >= 0 ? 'secili' : ''}" data-k="${k}" aria-pressed="${s >= 0}" ${s < 0 && dolu ? 'disabled' : ''}><span class="yuz">${yuz(k)}</span>
+      <span><b>${esc(D.KARAKTERLER[k].ad)}</b><small>${esc(D.kuralMetni(k, cumle, cozum, false))}</small></span><span class="no">${s >= 0 ? s + 1 : '+'}</span></button>`;
+  }).join('');
+  kurulan = bas[1] ? D.meydanKur(kurgu) : { hata: `Sayı 1 ile ${D.MEYDAN_SAYI} arasında olmalı.` };
+  const son = bas[1] && D.fisilda(cumle, cozum).at(-1);
+  $('meydanOzet').innerHTML = `${cozum.length && son ? `<div class="c">${cumleHTML(son)}</div>` : ''}<small>${kurulan.hata ? esc(kurulan.hata)
+    : `Muhtar bunu duyacak · ${D.meydanZorluk(kurulan.bit)} · Kod: ${kurulan.b.id}`}</small>`;
+  $('kurguDene').disabled = $('kurguGonder').disabled = !!kurulan.hata;
+  $('kurguTemizle').disabled = !cozum.length;
+  kayit.kurgu = kurgu;
+  kaydet();
+}
+// Oyundan çıkınca gelinen yere dönülür.
+const oyundanCik = () => goster(durum.meydan ? 'meydan' : 'ana');
+
+$('meydanAc').addEventListener('click', () => goster('meydan'));
+$('meydanGeri').addEventListener('click', () => goster('ana'));
+$('kodFormu').addEventListener('submit', e => {
+  e.preventDefault();
+  const metin = $('kodGiris').value;
+  if (!metin.trim()) return bildir('Önce kodu yapıştır.');
+  const gelen = D.meydanAc(metin);
+  if (!gelen) return bildir('Bu kod açılmadı. Eksik ya da yanlış yazılmış olabilir.');
+  $('kodGiris').value = '';
+  $('kodGiris').blur();
+  meydanOyna(gelen.b);
+});
+$('kodGiris').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('kodFormu').requestSubmit(); } });
+$('acilan').addEventListener('click', e => {
+  const kod = e.target.closest('button')?.dataset.kod;
+  const gelen = kod && D.meydanAc(kod);
+  if (gelen) meydanOyna(gelen.b);
+});
+$('kurgu').addEventListener('input', e => {
+  const alan = +e.target.dataset.alan, bas = [...kurgu.bas];
+  if (alan === 1) {
+    const n = Math.floor(+e.target.value);
+    bas[1] = n >= 1 && n <= D.MEYDAN_SAYI ? n : null;
+  } else bas[alan] = e.target.value;
+  if (alan === 2 && !D.meydanFiiller(bas[2]).includes(bas[3])) bas[3] = D.meydanFiiller(bas[2])[0];
+  kurgu = { bas, cozum: kurgu.cozum.filter(k => D.meydanKisiler(bas[2]).includes(k)) };
+  if (alan === 2) { kurguCiz(); $('kurgu').querySelector('[data-alan="2"]').focus(); } else kurguKisiCiz();
+});
+$('kurguKisiler').addEventListener('click', e => {
+  const k = e.target.closest('button')?.dataset.k;
+  if (!k) return;
+  const var_ = kurgu.cozum.includes(k);
+  kurgu = { ...kurgu, cozum: var_ ? kurgu.cozum.filter(x => x !== k) : [...kurgu.cozum, k] };
+  cal(var_ ? 'cikar' : 'tik');
+  navigator.vibrate?.(10);
+  kurguKisiCiz();
+  $('kurguKisiler').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true });
+});
+$('kurguTemizle').addEventListener('click', () => { kurgu = { ...kurgu, cozum: [] }; kurguKisiCiz(); });
+$('kurguDene').addEventListener('click', () => meydanOyna(kurulan.b));
+$('kurguGonder').addEventListener('click', () => { paylasim = D.meydanMetni(kurulan.b, kurulan.bit); paylas(); });
 
 // ---------- Olaylar ----------
 $('siniflar').addEventListener('click', e => {
@@ -988,7 +1178,7 @@ Bildirim?.addListener('localNotificationActionPerformed', () => {
 $('gunluk').addEventListener('click', () => gunlukAc(D.gunKodu(new Date())));
 // Uygulama gece açık kaldıysa yeni günün kartını göster.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { sesCtx?.suspend(); return; }
+  if (document.hidden) { sesCtx?.suspend(); yarimSakla(); return; }
   if (durum.ekran === 'ana') gunlukCiz();
   if (kayit.hatirlat) hatirlatmaKur();
 });
@@ -1001,6 +1191,7 @@ $('kisiler').addEventListener('click', e => {
   else {
     // Sıradaysa çıkar (yeri boş kalır), değilse ilk boş yere oturt.
     const s = durum.sira.indexOf(+i);
+
     if (s >= 0 && durum.kilit?.s === s) return kilitUyar();
     if (s >= 0) { durum.sira[s] = null; cal('cikar'); }
     else if (!siraDolu()) { durum.sira[durum.sira.indexOf(null)] = +i; cal('tik'); }
@@ -1013,18 +1204,19 @@ $('serit').addEventListener('click', e => {
   const t = e.target.closest('.yer');
   if (!t || oynuyor) return;
   if (durum.kilit?.s === +t.dataset.s) return kilitUyar();
+  if (belliMi(durum.sira[+t.dataset.s])) return belliUyar(durum.sira[+t.dataset.s]);
   durum.sira[+t.dataset.s] = null;
   cal('cikar');
   oyunCiz();
 });
 $('temizle').addEventListener('click', () => {
   if (oynuyor) return;
-  if (tersMi()) { durum.secim = {}; secimiHazirla(); } else durum.sira = durum.sira.map((x, s) => (durum.kilit?.s === s ? x : null));
+  if (tersMi()) { durum.secim = {}; secimiHazirla(); } else durum.sira = durum.sira.map((x, s) => (durum.kilit?.s === s || (x !== null && belliMi(x)) ? x : null));
   oyunCiz();
 });
 $('yardim').addEventListener('click', yardimEt);
 $('fisilda').addEventListener('click', fisilda);
-$('geri').addEventListener('click', () => { if (!oynuyor) goster('ana'); });
+$('geri').addEventListener('click', () => { if (!oynuyor) oyundanCik(); });
 $('pencere').addEventListener('click', e => {
   const id = e.target.closest('button')?.id;
   if (!id) return;
@@ -1041,7 +1233,7 @@ $('pencere').addEventListener('click', e => {
   }
   perdeKapat();
   if (id === 'sonraki') bolumAc(durum.bolum + 1);
-  else if (id === 'menuye') goster('ana');
+  else if (id === 'menuye') oyundanCik();
 });
 
 // Hedef kartının dörtte biri yukarıda kesilince cümle okunmaz olur; hedefi şeridin altında göster.
@@ -1052,8 +1244,8 @@ new IntersectionObserver(([x]) => $('yapis').classList.toggle('kaydi', x.interse
 // Android geri tuşu: önce pencereyi kapat, sonra menüye dön, en son uygulamadan çık.
 window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
   if ($('perde').classList.contains('acik')) { if (durum.ekran === 'oyun') tekrarKur(); else perdeKapat(); }
-  else if (durum.ekran === 'oyun') { if (!oynuyor) goster('ana'); }
-  else if (durum.ekran === 'defter') goster('ana');
+  else if (durum.ekran === 'oyun') { if (!oynuyor) oyundanCik(); }
+  else if (durum.ekran !== 'ana') goster('ana');
   else window.Capacitor.Plugins.App.exitApp();
 });
 
@@ -1062,7 +1254,9 @@ function baslat(veri) {
   if (veri && veri.kayit) { kayit = D.kayitYukselt(veri.kayit); kaydet(); }
   if (kayit.hatirlat) hatirlatmaKur();
   const d = veri && veri.durum;
-  if (d && d.ekran === 'oyun' && d.gun) gunlukAc(d.gun, d);
+  const gelen = d && d.ekran === 'oyun' && d.meydan && D.meydanAc(d.meydan);
+  if (gelen) meydanOyna(gelen.b, d);
+  else if (d && d.ekran === 'oyun' && d.gun) gunlukAc(d.gun, d);
   else if (d && d.ekran === 'oyun' && D.BOLUMLER[d.bolum]) bolumAc(d.bolum, d);
   else goster('ana');
 }
