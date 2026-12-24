@@ -1044,8 +1044,9 @@ $('pencere').addEventListener('click', e => {
   else if (id === 'menuye') goster('ana');
 });
 
-// Hedef kartı ekrandan çıkınca hedefi şeridin altında göster.
-new IntersectionObserver(([x]) => $('yapis').classList.toggle('kaydi', !x.isIntersecting && x.boundingClientRect.top < 0))
+// Hedef kartının dörtte biri yukarıda kesilince cümle okunmaz olur; hedefi şeridin altında göster.
+new IntersectionObserver(([x]) => $('yapis').classList.toggle('kaydi', x.intersectionRatio < 0.75 && x.boundingClientRect.top < 0),
+  { threshold: [0, 0.75] })
   .observe(document.querySelector('.kart.hedef'));
 
 // Android geri tuşu: önce pencereyi kapat, sonra menüye dön, en son uygulamadan çık.
