@@ -18,6 +18,8 @@ function ortakDenetim(b, z, cozum) {
     sorun(b.secenek.sayi.length < 4, 'sayı seçeneği az');
     sorun(Object.values(b.secenek).flat().includes(undefined), 'boş seçenek');
   }
+  // İki kişilik ilk bölümde iki sıradan biri zaten doğru.
+  sorun(b.tur !== 'ters' && b.yer > 2 && [b.kisiler, b.kisiler.slice().reverse()].some(l => D.esit(D.fisilda(b.bas, l.slice(0, b.yer)).at(-1), b.hedef)), 'listeye sırayla basınca çözülüyor');
   if (cozum) sorun(b.kosullar.some(k => D.kosulBozuk(k, cozum, b.yer)), 'yazılı çözüm koşula uymuyor');
 }
 
@@ -32,7 +34,7 @@ D.BOLUMLER.forEach((ham, i) => {
   ortakDenetim(b, z, ham.cozum);
   sorun(!b.sinif, `bilinmeyen sınıf: ${ham.sinif}`);
   sorun(!ham.id || !b.baslik || !b.hikaye || !b.son, 'kimlik ya da hikâye metni eksik');
-  sorun(b.yeniler.length > 2, `aynı anda ${b.yeniler.length} yeni karakter`);
+  sorun(b.yeniler.length > (ham.sinif === 'kolay' ? 2 : 1), `aynı anda ${b.yeniler.length} yeni karakter`);
   sorun(z.dogru === z.toplam, 'hangi sıra olursa olsun kazanılıyor');
   for (const [k, K] of Object.entries(D.KARAKTERLER)) {
     sorun([b.hikaye, b.ipucu].some(m => m.includes(K.ad)) && !b.kisiler.includes(k), `hikâyede adı geçen ${K.ad} kadroda yok`);
@@ -53,6 +55,8 @@ const siniflar = D.BOLUMLER.map(b => D.SINIFLAR.findIndex(s => s.id === b.sinif)
 sorun(siniflar.some((s, i) => i && s < siniflar[i - 1]), 'sınıflar sıralı değil');
 const ort = D.SINIFLAR.map(s => zorluklar[s.id].reduce((a, b) => a + b) / zorluklar[s.id].length);
 sorun(ort.some((o, i) => i && o <= ort[i - 1]), 'sınıf ortalamaları artmıyor');
+// Bir sınıfın en zoru, sonraki sınıfın ortalamasını geçmesin.
+sorun(ort.some((o, i) => i && Math.max(...zorluklar[D.SINIFLAR[i - 1].id]) > o), 'sınıf geçişinde zorluk düşüyor');
 const kullanilan = new Set(D.BOLUMLER.flatMap(b => b.cozum));
 for (const k of Object.keys(D.KARAKTERLER)) sorun(!kullanilan.has(k), `hiç kullanılmayan karakter: ${k}`);
 
@@ -66,6 +70,9 @@ const ilk = n => Object.fromEntries(idler.slice(0, n).map(id => [id, 1]));
 const ortaBas = siniflar.indexOf(1);
 sorun(D.bolumAcik(ortaBas, ilk(D.GEREKEN - 1)), 'Orta erken açılıyor');
 sorun(!D.bolumAcik(ortaBas, ilk(D.GEREKEN)), 'Orta açılmıyor');
+const acik = y => idler.filter((id, i) => !y[id] && D.bolumAcik(i, y));
+sorun(acik({}).join() !== idler.slice(0, D.ACIK_BOLUM).join(), 'başta yanlış bölümler açık');
+sorun(acik({ [idler[1]]: 1 }).join() !== [idler[0], idler[2], idler[3]].join(), 'atlanan bölümden sonrası açılmıyor');
 const eski = D.kayitYukselt({ yildiz: { 0: 3, 4: 2, 11: 1 } }).yildiz;
 sorun(JSON.stringify(eski) !== '{"kedi":3,"balon":2,"salon":1}', 'eski kayıt yanlış taşınıyor');
 const guncel = { yildiz: eski, gunluk: { '2026-12-23': 2 } };
@@ -106,6 +113,20 @@ D.BOLUMLER.forEach((ham, i) => {
   sorun(D.araSonucVar(b) !== (ham.sinif === 'kolay' && b.tur !== 'ters'), `${b.id}: ara sonuç yanlış bölümde`);
   sorun(D.araSonuc(b, ham.cozum).length !== b.yer || D.araSonuc(b, [ham.cozum[0], null, ...ham.cozum.slice(2)]).length !== 2, `${b.id}: ara sonuç yanlış`);
 });
+
+// Kasabalının tepkisi: oyuncunun tanıdığı en çok iki farklı kişi konuşur, metin bozuk çıkmaz.
+D.BOLUMLER.forEach((ham, i) => {
+  const b = D.bolum(i);
+  let n = 0;
+  for (const p of D.siralamalar(b.kisiler, b.yer)) {
+    if (++n > 60) break;
+    const c = D.fisilda(b.bas, p).at(-1);
+    if (D.esit(c, b.hedef)) continue;
+    const t = D.tepkiler(b, c, n, []);
+    sorun(t.length > 2 || new Set(t.map(x => x.k)).size !== t.length || t.some(x => !b.kisiler.includes(x.k) || /undefined|NaN/.test(x.soz)), `${b.id}: tepki bozuk`);
+  }
+});
+sorun(['kedi', 'davul', 'balon', 'torba', 'kibrit'].map(D.soru).join() !== 'kedi mi,davul mu,balon mu,torba mı,kibrit mi', 'soru eki yanlış');
 
 // Günün dedikodusu: iki yıl boyunca her gün.
 let kod = '2028-12-31', enUzun = 0, farkli = new Set(), aralikDisi = 0;

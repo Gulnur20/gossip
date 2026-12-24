@@ -17,6 +17,7 @@ Android 8.0 veya üstü gerekir. Telefon ilk kurulumda bilinmeyen kaynaklardan y
 - Kolay bölümlerde laf, sen kişileri dizdikçe adım adım görünür
 - Her gün yeni bir bulmaca: Günün dedikodusu
 - Her bölümde 1 ipucu hakkı, 3 yıldız ve en iyi süre kaydı
+- Takılınca atlayabilmen için her sınıfta sıradaki 3 bölüm açık
 - İnternetsiz oynanır
 
 Bazı bölümlerin ek kuralı vardır:

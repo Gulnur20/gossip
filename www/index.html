@@ -88,7 +88,20 @@ summary::-webkit-details-marker{display:none}
 @keyframes parmakAlt{from{transform:scaleY(-1)}to{transform:scaleY(-1) translateY(8px)}}
 
 /* Sıra şeridi: kişiler uzun olsa da üstte kalır */
-.serit{list-style:none;margin:6px -16px 4px;padding:8px 16px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,54px);justify-content:center;gap:8px;position:sticky;top:0;background:var(--bg);z-index:2}
+.yapis{position:sticky;top:0;z-index:2;margin:6px -16px 4px}
+.serit{list-style:none;margin:0;padding:8px 16px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,54px);justify-content:center;gap:8px;background:var(--bg)}
+/* Hedef kartı yukarı kayınca şeridin altında belirir. Akışta yer kaplamaz, liste zıplamaz. */
+.hedef-sabit{position:absolute;top:100%;left:0;right:0;display:flex;align-items:center;gap:10px;padding:4px 16px 6px;background:var(--card);color:var(--cardink);visibility:hidden}
+.yapis.kaydi .hedef-sabit{visibility:visible}
+.hedef-sabit small{font-size:13px;font-weight:800;opacity:.75}
+.hedef-sabit .c{font-size:16px}
+
+.serit .kilitli::before{content:"";pointer-events:none;z-index:1;position:absolute;inset:0;border-radius:50%;border:3px solid var(--ok)}
+.kisi.secili.ipuclu{border-color:var(--ok)}
+.kisi.secili.ipuclu .no{background:var(--ok);border-color:var(--ok);color:var(--cardink)}
+.kisi .rozet{background:var(--ok);color:var(--cardink);border-radius:6px;padding:0 6px;margin-left:6px;font-size:12px}
+.sec:disabled{opacity:.45;cursor:default}
+.sec[aria-pressed=true]:disabled{opacity:1;background:var(--ok);border-color:var(--ok)}
 .serit li{position:relative}
 .serit li:not(:last-child)::after{content:"";position:absolute;left:100%;top:50%;width:8px;border-top:3px dotted var(--soft)}
 .serit .yuz{width:100%;height:auto;aspect-ratio:1;padding:0}
@@ -110,8 +123,8 @@ summary::-webkit-details-marker{display:none}
 .ara small{font-size:13px;line-height:1.2;font-weight:700;color:var(--soft)}
 .ara .c{flex:1;font-size:16px}
 .kisiler{display:grid;gap:6px}
-.serit[hidden]~.kisiler{margin-top:12px}
-.serit[hidden]~.son-deneme{margin-top:10px}
+.yapis.bos~.kisiler{margin-top:12px}
+.yapis.bos~.son-deneme{margin-top:10px}
 .kisiler h3{font-size:16px;color:var(--soft);margin-top:8px}
 .kisi{display:grid;grid-template-columns:42px minmax(0,1fr) 30px;gap:10px;align-items:center;width:100%;text-align:left;background:var(--bg2);border:2px solid transparent;border-radius:16px;padding:5px 10px 5px 8px;min-height:56px}
 button.kisi:active{transform:scale(.98)}
@@ -156,7 +169,7 @@ button.kisi:active{transform:scale(.98)}
 /* Dinleme aşaması */
 .zincir{display:none;list-style:none;margin:16px 0;padding:0;gap:8px}
 .dinle .zincir{display:grid}
-.dinle :is(.ogretici,.hikaye,.ipucu,.kosullar,.serit,.ara,.son-deneme,.kisiler){display:none}
+.dinle :is(.ogretici,.hikaye,.ipucu,.kosullar,.yapis,.ara,.son-deneme,.kisiler){display:none}
 .halka{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;min-height:52px}
 .halka .yuz{width:52px;height:52px}
 .halka.bekliyor{opacity:.45}
@@ -192,6 +205,11 @@ button.kisi:active{transform:scale(.98)}
 .pencere .c{justify-content:center;font-size:22px;margin:10px 0}
 .yildiz{font-size:40px;letter-spacing:6px;color:#e9a800;margin:6px 0}
 .yildiz .sonuk{color:#d8cbb6}
+.tepkiler{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px;text-align:left}
+.tepkiler li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.tepkiler .yuz{background:var(--bg2)}
+.tepkiler b{display:block;font-size:13px;opacity:.75}
+.tepkiler q{display:block;background:#eadfcb;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:15px;line-height:1.35;font-weight:700;quotes:none}
 .adimlar{text-align:left;margin:14px 0;padding-left:22px;display:grid;gap:8px}
 .turler{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;text-align:left;margin:0 0 14px;font-size:15px}
 .turler dt{background:var(--card);border-radius:7px;padding:0 7px;font-weight:800;text-align:center}
@@ -257,7 +275,10 @@ button.kisi:active{transform:scale(.98)}
   <p class="ipucu" id="ipucu"></p>
   <ul class="kosullar" id="kosullar" aria-live="polite"></ul>
   <div class="ogretici" id="ogretici" aria-live="polite" hidden></div>
-  <ol class="serit" id="serit" aria-label="Sıra"></ol>
+  <div class="yapis" id="yapis">
+    <ol class="serit" id="serit" aria-label="Sıra"></ol>
+    <div class="hedef-sabit" aria-hidden="true"><small id="hedefSabitBaslik"></small><span class="c" id="hedefSabitC"></span></div>
+  </div>
   <div class="ara" id="ara" aria-live="polite" hidden></div>
   <details class="son-deneme" id="sonDeneme" hidden></details>
   <div class="kisiler" id="kisiler"></div>
@@ -616,7 +637,8 @@ function nasilAc() {
       <li>Kişilere dokun, sıraya girsinler. Yeniden dokunursan çıkarlar.</li>
       <li>Sondaki Muhtar <b>hedef cümleyi</b> duyarsa kazanırsın.</li>
       <li>Kolay bölümlerde laf, sen dizdikçe adım adım görünür.</li>
-      <li>Her bölümde <b>1 ipucu</b> hakkın var.</li>
+      <li>Her bölümde <b>1 ipucu</b> hakkın var. Yerleştirdiği kişi kesin doğrudur.</li>
+      <li>Takılırsan atla: sıradaki 3 bölüm hep açık.</li>
     </ol>
     <dl class="turler">
       <dt>+1</dt><dd>Yerden çok kişi var. Yazan sayı kadarını dışarıda bırak.</dd>
@@ -640,17 +662,19 @@ function oyunAc(hangi, ustYazi, eski = {}) {
   const T = D.TURLER[b.tur];
   sonAdimlar = null;
   durum = {
-    ekran: 'oyun', ...hangi, deneme: eski.deneme || 0, yardim: eski.yardim || kayit.ipucu?.[b.id] || 0, sure: eski.sure || 0, secim: eski.secim || {},
+    ekran: 'oyun', ...hangi, deneme: eski.deneme || 0, yardim: 0, kilit: null, sure: eski.sure || 0, secim: eski.secim || {},
     sira: Array.from({ length: b.yer }, (_, s) => (tersMi() ? s : eski.sira?.[s] ?? null)),
   };
   if (tersMi()) secimiHazirla();
+  ipucuYukle();
   $('bolumNo').textContent = [ustYazi, T.ad].filter(Boolean).join(' · ');
   $('bolumAdi').textContent = b.baslik;
   $('hikaye').textContent = b.hikaye;
   $('basBaslik').textContent = tersMi() ? 'İlk fısıldanan' : 'Fısıldanan';
   $('hedefBaslik').textContent = tersMi() ? 'Muhtarın duyduğu' : 'Hedef';
   $('basC').innerHTML = cumleHTML(b.bas);
-  $('hedefC').innerHTML = cumleHTML(b.hedef);
+  $('hedefC').innerHTML = $('hedefSabitC').innerHTML = cumleHTML(b.hedef);
+  $('hedefSabitBaslik').textContent = $('hedefBaslik').textContent;
   $('ipucu').textContent = [b.aciklama, b.ipucu].filter(Boolean).join(' ');
   $('ipucu').hidden = !$('ipucu').textContent;
   goster('oyun');
@@ -660,7 +684,7 @@ function oyunAc(hangi, ustYazi, eski = {}) {
 
 // Tek seçeneği olan alanlar baştan dolu gelir.
 function secimiHazirla() {
-  for (const a of ALANLAR) if (b.secenek[a].length === 1) durum.secim[a] = b.secenek[a][0];
+  for (const a of ALANLAR) if (b.secenek[a].length === 1 || durum.kilit?.a === a) durum.secim[a] = b.bas[a];
 }
 const siradakiler = () => durum.sira.map(i => (i === null ? null : b.kisiler[i]));
 const siraDolu = () => !durum.sira.includes(null);
@@ -674,10 +698,11 @@ const ALAN_SORU = { kim: 'Kim?', sayi: 'Kaç tane?', nesne: 'Ne?', fiil: 'Ne yap
 function kisiSatiri(i, vurgu) {
   const k = b.kisiler[i];
   const s = durum.sira.indexOf(i);
+  const ipuclu = s >= 0 && durum.kilit?.s === s;
   const ic = `<span class="yuz">${yuzu(i)}</span>
-    <span><b>${esc(kisiAdi(i))}${b.yeniler.includes(k) ? '<span class="yeni">Yeni</span>' : ''}</b><small>${esc(b.kurallar[k])}</small></span>`;
+    <span><b>${esc(kisiAdi(i))}${b.yeniler.includes(k) ? '<span class="yeni">Yeni</span>' : ''}${ipuclu ? '<span class="rozet">İpucu</span>' : ''}</b><small>${esc(b.kurallar[k])}</small></span>`;
   if (tersMi()) return `<div class="kisi">${ic}<span class="no">${s + 1}</span></div>`;
-  return `<button class="kisi ${s >= 0 ? 'secili' : ''} ${s >= 0 && s === vurgu ? 'vurgu' : ''}" data-i="${i}" aria-pressed="${s >= 0}" ${s < 0 && siraDolu() ? 'disabled' : ''}>
+  return `<button class="kisi ${s >= 0 ? 'secili' : ''} ${ipuclu ? 'ipuclu' : ''} ${s >= 0 && s === vurgu ? 'vurgu' : ''}" data-i="${i}" aria-pressed="${s >= 0}" ${s < 0 && siraDolu() ? 'disabled' : ''}>
     ${ic}<span class="no">${s >= 0 ? s + 1 : '+'}</span></button>`;
 }
 
@@ -685,10 +710,11 @@ function kisiSatiri(i, vurgu) {
 function oyunCiz(vurgu = -1) {
   $('oyun').classList.remove('dinle');
   $('serit').hidden = tersMi();
+  $('yapis').classList.toggle('bos', tersMi());
   if (!tersMi()) {
     $('serit').innerHTML = durum.sira.map((i, s) => (i === null
       ? `<li><span class="yuz bos">${s + 1}</span></li>`
-      : `<li><button class="yuz yer ${s === vurgu ? 'vurgu' : ''}" data-s="${s}" aria-label="${s + 1}. sırada ${esc(kisiAdi(i))}, çıkar">${yuzu(i)}</button></li>`)).join('')
+      : `<li class="${durum.kilit?.s === s ? 'kilitli' : ''}"><button class="yuz yer ${s === vurgu ? 'vurgu' : ''}" data-s="${s}" aria-label="${s + 1}. sırada ${esc(kisiAdi(i))}, ${durum.kilit?.s === s ? 'ipucu, yeri kesin' : 'çıkar'}">${yuzu(i)}</button></li>`)).join('')
       + `<li><span class="yuz" role="img" aria-label="Muhtar, son kişi">${yuz('muhtar')}</span></li>`;
   }
 
@@ -716,7 +742,7 @@ function oyunCiz(vurgu = -1) {
   if (tersMi()) {
     $('basC').innerHTML = ALANLAR.map(a => `<i>${esc(durum.secim[a] ?? '?')}</i>`).join('');
     $('kisiler').innerHTML = `${ALANLAR.filter(a => b.secenek[a].length > 1).map(a => `<div class="alan" role="group" aria-label="${ALAN_SORU[a]}"><span>${ALAN_SORU[a]}</span><div>${
-      b.secenek[a].map((x, i) => `<button class="sec" data-a="${a}" data-i="${i}" aria-pressed="${durum.secim[a] === x}">${esc(x)}</button>`).join('')
+      b.secenek[a].map((x, i) => `<button class="sec" data-a="${a}" data-i="${i}" aria-pressed="${durum.secim[a] === x}" ${durum.kilit?.a === a ? 'disabled' : ''}>${esc(x)}</button>`).join('')
     }</div></div>`).join('')}<h3>Laf bu sırayla geçti</h3>${kisiler}`;
   } else $('kisiler').innerHTML = kisiler;
 
@@ -811,12 +837,33 @@ async function fisilda() {
 // Bölüm başına hak sınırlı. Harcanan hak bölüm çözülene kadar kayıtta durur,
 // yoksa bölümden çıkıp girmek hakkı yenilerdi.
 const IPUCU_HAKKI = 1;
-function ipucuHarca() {
+// İpucunun yerleştirdiği yer kilitlenir: { s: sıra, k: karakter } ya da tersine bölümde { a: alan }.
+function ipucuHarca(kilit) {
   durum.yardim++;
-  kayit.ipucu = { ...kayit.ipucu, [b.id]: durum.yardim };
+  durum.kilit = kilit;
+  kayit.ipucu = { ...kayit.ipucu, [b.id]: kilit };
   kaydet();
   cal('ipucu');
 }
+// Kayıttaki ipucunu geri koyar. Bölüm güncellemeyle değiştiyse ve ipucu artık doğru değilse hak iade edilir.
+function ipucuYukle() {
+  const kilit = kayit.ipucu?.[b.id];
+  if (!kilit) return;
+  const gecerli = tersMi() ? b.secenek[kilit.a]?.length > 1 : kilit.k && b.kisiler.includes(kilit.k) && cozumBul(p => p[kilit.s] === kilit.k);
+  if (!gecerli) { delete kayit.ipucu[b.id]; kaydet(); return; }
+  durum.yardim = 1;
+  durum.kilit = kilit;
+  if (tersMi()) return secimiHazirla();
+  const i = b.kisiler.indexOf(kilit.k);
+  durum.sira = durum.sira.map((x, s) => (s === kilit.s ? i : x === i ? null : x));
+}
+function cozumBul(uygun) {
+  for (const p of D.siralamalar(b.kisiler, b.yer)) {
+    if (uygun(p) && !b.kosullar.some(k => D.kosulBozuk(k, p, b.yer)) && D.esit(D.fisilda(b.bas, p).at(-1), b.hedef)) return p;
+  }
+  return null;
+}
+const kilitUyar = () => bildir('Bu ipucuydu, yeri kesin doğru.');
 // Oyuncunun sırasına en çok benzeyen çözümü bulur, oradaki ilk yanlış yeri düzeltir.
 function yardimEt() {
   if (oynuyor || durum.yardim >= IPUCU_HAKKI) return;
@@ -824,7 +871,7 @@ function yardimEt() {
     const a = ALANLAR.find(x => durum.secim[x] !== b.bas[x]);
     if (!a) return bildir('Cümle doğru. Fısılda!');
     durum.secim[a] = b.bas[a];
-    ipucuHarca();
+    ipucuHarca({ a });
     oyunCiz();
     return bildir(`${ALAN_SORU[a]} ${b.bas[a]}. En fazla ${enFazla()} yıldız.`);
   }
@@ -842,7 +889,7 @@ function yardimEt() {
   const eskiYer = durum.sira.indexOf(i);
   if (eskiYer >= 0) durum.sira[eskiYer] = durum.sira[s];
   durum.sira[s] = i;
-  ipucuHarca();
+  ipucuHarca({ s, k: en[s] });
   oyunCiz(s);
   bildir(`${s + 1}. sıra: ${kisiAdi(i)}. En fazla ${enFazla()} yıldız.`);
 }
@@ -860,9 +907,10 @@ function sonuc(son) {
   const kazandi = D.esit(son, b.hedef);
   const p = $('pencere');
   const sure = Math.max(1, Math.floor(durum.sure / 1000));
+  const tepki = kazandi ? [] : D.tepkiler(b, son, durum.deneme, D.defter(kayit.yildiz).filter(x => x.tanidik).map(x => x.k));
   const paylasimKur = yildiz => {
     const baslik = durum.gun ? `Günün dedikodusu, ${D.gunTarihi(durum.gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : `Bölüm ${b.no}: ${b.baslik}`;
-    paylasim = D.paylasimMetni(b, baslik, { adimlar: sonAdimlar, kazandi, yildiz, deneme: durum.deneme, yardim: durum.yardim, sure });
+    paylasim = D.paylasimMetni(b, baslik, { adimlar: sonAdimlar, kazandi, yildiz, deneme: durum.deneme, yardim: durum.yardim, sure, tepki });
   };
   if (kazandi) {
     const y = Math.min(enFazla(), durum.deneme === 1 ? 3 : durum.deneme <= 3 ? 2 : 1);
@@ -904,6 +952,7 @@ function sonuc(son) {
       <p>Muhtar bütün kasabaya şunu ilan etti:</p>
       <div class="c">${cumleHTML(son, null, b.hedef)}</div>
       <p>Hedef: <b>${esc(D.yazi(b.hedef))}</b></p>
+      <ul class="tepkiler">${tepki.map(({ k, soz }) => `<li><span class="yuz">${yuz(k)}</span><div><b>${esc(D.KARAKTERLER[k].ad)}</b><q>${esc(soz)}</q></div></li>`).join('')}</ul>
       <button class="btn ana" id="tekrar">${tersMi() ? 'Cümleyi değiştir' : 'Sırayı değiştir'}</button>
       <div class="ikili"><button class="btn ikinci" id="paylas">Paylaş</button><button class="btn ikinci" id="menuye">Bölümler</button></div>`;
     navigator.vibrate?.(120);
@@ -952,6 +1001,7 @@ $('kisiler').addEventListener('click', e => {
   else {
     // Sıradaysa çıkar (yeri boş kalır), değilse ilk boş yere oturt.
     const s = durum.sira.indexOf(+i);
+    if (s >= 0 && durum.kilit?.s === s) return kilitUyar();
     if (s >= 0) { durum.sira[s] = null; cal('cikar'); }
     else if (!siraDolu()) { durum.sira[durum.sira.indexOf(null)] = +i; cal('tik'); }
   }
@@ -962,13 +1012,14 @@ $('kisiler').addEventListener('click', e => {
 $('serit').addEventListener('click', e => {
   const t = e.target.closest('.yer');
   if (!t || oynuyor) return;
+  if (durum.kilit?.s === +t.dataset.s) return kilitUyar();
   durum.sira[+t.dataset.s] = null;
   cal('cikar');
   oyunCiz();
 });
 $('temizle').addEventListener('click', () => {
   if (oynuyor) return;
-  if (tersMi()) { durum.secim = {}; secimiHazirla(); } else durum.sira.fill(null);
+  if (tersMi()) { durum.secim = {}; secimiHazirla(); } else durum.sira = durum.sira.map((x, s) => (durum.kilit?.s === s ? x : null));
   oyunCiz();
 });
 $('yardim').addEventListener('click', yardimEt);
@@ -992,6 +1043,10 @@ $('pencere').addEventListener('click', e => {
   if (id === 'sonraki') bolumAc(durum.bolum + 1);
   else if (id === 'menuye') goster('ana');
 });
+
+// Hedef kartı ekrandan çıkınca hedefi şeridin altında göster.
+new IntersectionObserver(([x]) => $('yapis').classList.toggle('kaydi', !x.isIntersecting && x.boundingClientRect.top < 0))
+  .observe(document.querySelector('.kart.hedef'));
 
 // Android geri tuşu: önce pencereyi kapat, sonra menüye dön, en son uygulamadan çık.
 window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
