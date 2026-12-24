@@ -1,5 +1,7 @@
 node_modules/
 *.apk
+# README'nin bağlantı verdiği güncel sürüm
+!/indir/Dedikodu.apk
 *.aab
 
 # İmza anahtarı ve şifresi asla depoya girmesin
