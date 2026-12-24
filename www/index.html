@@ -174,6 +174,7 @@ button.kisi:active{transform:scale(.98)}
 .btn.ana:active{transform:translateY(3px);box-shadow:0 2px 0 #b8362a}
 .btn.ana:disabled{background:#5a3f66;box-shadow:none;color:var(--soft);cursor:default}
 .btn.ikinci{background:var(--bg2);font-size:16px;padding:0 14px}
+.btn.ikinci:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 
 /* Sonuç penceresi */
@@ -603,6 +604,7 @@ function nasilAc() {
       <li>Bir cümle kulaktan kulağa geçer. <b>Herkes onu kendi huyuna göre bozar.</b></li>
       <li>Kişilere dokun, sıraya girsinler. Yeniden dokunursan çıkarlar.</li>
       <li>Sondaki Muhtar <b>hedef cümleyi</b> duyarsa kazanırsın.</li>
+      <li>Her bölümde <b>1 ipucu</b> hakkın var.</li>
     </ol>
     <dl class="turler">
       <dt>+1</dt><dd>Yerden çok kişi var. Yazan sayı kadarını dışarıda bırak.</dd>
@@ -626,7 +628,7 @@ function oyunAc(hangi, ustYazi, eski = {}) {
   const T = D.TURLER[b.tur];
   sonAdimlar = null;
   durum = {
-    ekran: 'oyun', ...hangi, deneme: eski.deneme || 0, yardim: eski.yardim || 0, sure: eski.sure || 0, secim: eski.secim || {},
+    ekran: 'oyun', ...hangi, deneme: eski.deneme || 0, yardim: eski.yardim || kayit.ipucu?.[b.id] || 0, sure: eski.sure || 0, secim: eski.secim || {},
     sira: Array.from({ length: b.yer }, (_, s) => (tersMi() ? s : eski.sira?.[s] ?? null)),
   };
   if (tersMi()) secimiHazirla();
@@ -702,6 +704,8 @@ function oyunCiz(vurgu = -1) {
   $('fisilda').textContent = 'Fısılda!';
   $('fisilda').disabled = !hazirMi();
   $('temizle').hidden = $('yardim').hidden = false;
+  $('yardim').disabled = durum.yardim >= IPUCU_HAKKI;
+  $('yardim').textContent = `İpucu (${Math.max(0, IPUCU_HAKKI - durum.yardim)})`;
   ogret();
 }
 
@@ -785,15 +789,23 @@ async function fisilda() {
 }
 
 // ---------- İpucu ----------
+// Bölüm başına hak sınırlı. Harcanan hak bölüm çözülene kadar kayıtta durur,
+// yoksa bölümden çıkıp girmek hakkı yenilerdi.
+const IPUCU_HAKKI = 1;
+function ipucuHarca() {
+  durum.yardim++;
+  kayit.ipucu = { ...kayit.ipucu, [b.id]: durum.yardim };
+  kaydet();
+  cal('ipucu');
+}
 // Oyuncunun sırasına en çok benzeyen çözümü bulur, oradaki ilk yanlış yeri düzeltir.
 function yardimEt() {
-  if (oynuyor) return;
+  if (oynuyor || durum.yardim >= IPUCU_HAKKI) return;
   if (tersMi()) {
     const a = ALANLAR.find(x => durum.secim[x] !== b.bas[x]);
     if (!a) return bildir('Cümle doğru. Fısılda!');
     durum.secim[a] = b.bas[a];
-    durum.yardim++;
-    cal('ipucu');
+    ipucuHarca();
     oyunCiz();
     return bildir(`${ALAN_SORU[a]} ${b.bas[a]}. En fazla ${enFazla()} yıldız.`);
   }
@@ -811,8 +823,7 @@ function yardimEt() {
   const eskiYer = durum.sira.indexOf(i);
   if (eskiYer >= 0) durum.sira[eskiYer] = durum.sira[s];
   durum.sira[s] = i;
-  durum.yardim++;
-  cal('ipucu');
+  ipucuHarca();
   oyunCiz(s);
   bildir(`${s + 1}. sıra: ${kisiAdi(i)}. En fazla ${enFazla()} yıldız.`);
 }
@@ -843,6 +854,7 @@ function sonuc(son) {
     // İpucuyla çözülen süre rekor sayılmaz.
     const eskiSure = kayit.sure?.[b.id];
     const rekor = !durum.yardim && (!eskiSure || sure < eskiSure);
+    if (kayit.ipucu) delete kayit.ipucu[b.id]; // çözüldü: yeniden oynarken hak tazelensin
     if (rekor) kayit.sure = { ...kayit.sure, [b.id]: sure };
     paylasimKur(y);
     kaydet();
