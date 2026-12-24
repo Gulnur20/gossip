@@ -95,6 +95,18 @@ D.BOLUMLER.forEach((ham, i) => {
   sorun(b.tur === 'ters' && metin.includes(D.yazi(b.bas)), `${b.id}: paylaşım ilk cümleyi ele veriyor`);
 });
 
+// Geçmişe bakan karakterler: Suna lafı düzeltir, Dursun önündekine bakar, Tolga önündekini tekrarlar.
+const son = (...sira) => D.yazi(D.fisilda(D.cumle(['Ali', 5, 'kedi', 'buldu']), sira).at(-1));
+sorun(son('tersci', 'dalgin', 'comert', 'ogretmen') !== 'Ali 8 kedi buldu', 'Öğretmen lafı düzeltmiyor');
+sorun(son('inatci') !== 'Ali 5 kedi buldu' || son('comert', 'inatci') !== 'Ali 8 kedi kaybetti' || son('comert', 'dalgin', 'inatci') !== 'Veli 8 kedi buldu', 'Kapıcı önündekine bakmıyor');
+sorun(son('taklitci') !== 'Ali 5 kedi buldu' || son('comert', 'taklitci') !== 'Ali 11 kedi buldu' || son('comert', 'inatci', 'taklitci') !== 'Ali 8 kedi buldu', 'Çırak önündekini tekrarlamıyor');
+// Ara sonuç yalnızca Kolay'da görünür ve son kişinin yaptığını ele vermez.
+D.BOLUMLER.forEach((ham, i) => {
+  const b = D.bolum(i);
+  sorun(D.araSonucVar(b) !== (ham.sinif === 'kolay' && b.tur !== 'ters'), `${b.id}: ara sonuç yanlış bölümde`);
+  sorun(D.araSonuc(b, ham.cozum).length !== b.yer || D.araSonuc(b, [ham.cozum[0], null, ...ham.cozum.slice(2)]).length !== 2, `${b.id}: ara sonuç yanlış`);
+});
+
 // Günün dedikodusu: iki yıl boyunca her gün.
 let kod = '2028-12-31', enUzun = 0, farkli = new Set(), aralikDisi = 0;
 for (let i = 0; i < 740; i++, kod = D.oncekiGun(kod)) {

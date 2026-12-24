@@ -105,6 +105,10 @@ summary::-webkit-details-marker{display:none}
 .son-deneme ol{list-style:none;margin:0;padding:0 0 10px;display:grid;gap:6px}
 .son-deneme small{font-size:13px;color:var(--soft)}
 
+/* Ara sonuç: boşken de aynı yeri kaplar, liste parmağın altından kaymasın */
+.ara{display:flex;align-items:center;gap:10px;min-height:44px;background:var(--bg2);border-radius:14px;padding:4px 12px;margin:0 0 8px}
+.ara small{font-size:13px;line-height:1.2;font-weight:700;color:var(--soft)}
+.ara .c{flex:1;font-size:16px}
 .kisiler{display:grid;gap:6px}
 .serit[hidden]~.kisiler{margin-top:12px}
 .serit[hidden]~.son-deneme{margin-top:10px}
@@ -152,7 +156,7 @@ button.kisi:active{transform:scale(.98)}
 /* Dinleme aşaması */
 .zincir{display:none;list-style:none;margin:16px 0;padding:0;gap:8px}
 .dinle .zincir{display:grid}
-.dinle :is(.ogretici,.hikaye,.ipucu,.kosullar,.serit,.son-deneme,.kisiler){display:none}
+.dinle :is(.ogretici,.hikaye,.ipucu,.kosullar,.serit,.ara,.son-deneme,.kisiler){display:none}
 .halka{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;min-height:52px}
 .halka .yuz{width:52px;height:52px}
 .halka.bekliyor{opacity:.45}
@@ -168,7 +172,9 @@ button.kisi:active{transform:scale(.98)}
 .alt-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 24px);display:flex;flex-direction:column;align-items:center;gap:4px}
 .saat{font-size:16px;line-height:22px;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums}
 .alt-bar[hidden]{display:none}
-.alt-bar>div{display:flex;gap:10px;width:100%;max-width:528px}
+/* Saydam kısım, altında görünen kişiye dokunmayı engellemesin */
+.alt-bar{pointer-events:none}
+.alt-bar>div{pointer-events:auto;display:flex;gap:10px;width:100%;max-width:528px}
 .btn{min-height:54px;border-radius:18px;padding:0 20px;font:800 20px "Baloo 2",sans-serif}
 .btn.ana{flex:1;background:var(--hot);color:#fff;box-shadow:0 5px 0 #b8362a}
 .btn.ana:active{transform:translateY(3px);box-shadow:0 2px 0 #b8362a}
@@ -252,6 +258,7 @@ button.kisi:active{transform:scale(.98)}
   <ul class="kosullar" id="kosullar" aria-live="polite"></ul>
   <div class="ogretici" id="ogretici" aria-live="polite" hidden></div>
   <ol class="serit" id="serit" aria-label="Sıra"></ol>
+  <div class="ara" id="ara" aria-live="polite" hidden></div>
   <details class="son-deneme" id="sonDeneme" hidden></details>
   <div class="kisiler" id="kisiler"></div>
   <ol class="zincir" id="zincir"></ol>
@@ -311,6 +318,9 @@ const GORUNUM = {
   supheci: { ten:'#f3cba8', sac:'#7a3b2e', stil:'bob', agiz:'buzuk', goz:'kisik', kas:'tek' },
   hayalci: { ten:'#f6d3b5', sac:'#e07fb0', stil:'dalgali', agiz:'o', goz:'yukari' },
   dalgin:  { ten:'#d49b70', sac:'#3f6b54', stil:'fotr', agiz:'duz', goz:'yan', biyik:1 },
+  ogretmen:{ ten:'#f0c8a4', sac:'#4b3a78', stil:'topuz', agiz:'duz', gozluk:1, kupe:'#54d6b9' },
+  inatci:  { ten:'#cf9a70', sac:'#4a5560', stil:'kasket', agiz:'buzuk', goz:'kisik', sakal:'#6b6f76' },
+  taklitci:{ ten:'#ecc09a', sac:'#a8562a', stil:'diken', agiz:'gulumse', goz:'yan', kas:'yukari' },
   muhtar:  { ten:'#dca47c', sac:'#6b4a2b', stil:'kasket', agiz:'gulumse', biyik:1 },
 };
 function yuz(k) {
@@ -370,7 +380,8 @@ function cumleHTML(c, onceki, hedef) {
 // Ses dosyası yok: hepsi Web Audio ile üretilir. Her karakterin mırıltısı kendi tonunda.
 const TON = {
   abartan: 105, cimri: 135, comert: 230, ikizci: 95, yarimci: 215, aynaci: 285, unutkan: 85, yuvarlak: 120,
-  tersci: 170, kararsiz: 145, supheci: 195, sagir: 110, hayalci: 260, kiskanc: 305, dalgin: 125, muhtar: 75,
+  tersci: 170, kararsiz: 145, supheci: 195, sagir: 110, hayalci: 260, kiskanc: 305, dalgin: 125,
+  ogretmen: 245, inatci: 100, taklitci: 325, muhtar: 75,
 };
 let sesCtx = null, cikis = null;
 const sesAcik = () => kayit.ses !== false;
@@ -604,6 +615,7 @@ function nasilAc() {
       <li>Bir cümle kulaktan kulağa geçer. <b>Herkes onu kendi huyuna göre bozar.</b></li>
       <li>Kişilere dokun, sıraya girsinler. Yeniden dokunursan çıkarlar.</li>
       <li>Sondaki Muhtar <b>hedef cümleyi</b> duyarsa kazanırsın.</li>
+      <li>Kolay bölümlerde laf, sen dizdikçe adım adım görünür.</li>
       <li>Her bölümde <b>1 ipucu</b> hakkın var.</li>
     </ol>
     <dl class="turler">
@@ -678,6 +690,13 @@ function oyunCiz(vurgu = -1) {
       ? `<li><span class="yuz bos">${s + 1}</span></li>`
       : `<li><button class="yuz yer ${s === vurgu ? 'vurgu' : ''}" data-s="${s}" aria-label="${s + 1}. sırada ${esc(kisiAdi(i))}, çıkar">${yuzu(i)}</button></li>`)).join('')
       + `<li><span class="yuz" role="img" aria-label="Muhtar, son kişi">${yuz('muhtar')}</span></li>`;
+  }
+
+  $('ara').hidden = !D.araSonucVar(b);
+  if (!$('ara').hidden) {
+    const adimlar = D.araSonuc(b, siradakiler()), n = adimlar.length - 1;
+    $('ara').innerHTML = n ? `<small>${n}. kişiden sonra</small><span class="c">${cumleHTML(adimlar[n], adimlar[n - 1])}</span>`
+      : '<small>Kişileri dizdikçe laf burada değişir. Son kişiyi sen hesapla.</small>';
   }
 
   const dolu = siraDolu();

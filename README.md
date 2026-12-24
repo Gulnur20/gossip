@@ -13,7 +13,8 @@ Android 8.0 veya üstü gerekir. Telefon ilk kurulumda bilinmeyen kaynaklardan y
 ## Oyunda neler var
 
 - Kolay, Orta, Zor ve Çok Zor sınıflarında toplam 100 bölüm
-- Her biri cümleyi farklı bozan 15 karakter
+- Her biri cümleyi farklı bozan 18 karakter
+- Kolay bölümlerde laf, sen kişileri dizdikçe adım adım görünür
 - Her gün yeni bir bulmaca: Günün dedikodusu
 - Her bölümde 1 ipucu hakkı, 3 yıldız ve en iyi süre kaydı
 - İnternetsiz oynanır
