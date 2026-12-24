@@ -792,11 +792,11 @@
   const GUNLER = [
     { tur: 'sira', yer: 6, bit: [4.8, 8] },
     { tur: 'sira', yer: 4, bit: [2, 4.6] },
-    { tur: 'fazla', yer: 4, bit: [3.5, 6] },
+    { tur: 'fazla', yer: 4, fazla: 1, bit: [3.5, 6] },
     { tur: 'ters', yer: 5, bit: [4, 9] },
     { tur: 'kural', yer: 5, bit: [3.5, 6] },
-    { tur: 'fazla', yer: 5, bit: [5, 8] },
-    { tur: 'kural', yer: 5, bit: [4.5, 7] },
+    { tur: 'fazla', yer: 5, fazla: 1, bit: [5, 8] },
+    { tur: 'kayip', yer: 6, kayip: 4, fazla: 2, bit: [5.5, 8] },
   ];
   const GUNLUK_KONULAR = [
     ...['kedi', 'keçi', 'kaz', 'koyun', 'ayı', 'kuzu', 'tavuk'].map(n => [n, ['buldu', 'kaybetti', 'yakaladı', 'kaçırdı']]),
@@ -853,8 +853,9 @@
       const [nesne, fiiller] = sec(GUNLUK_KONULAR);
       const bas = [sec(adlar), 2 + Math.floor(r() * 28), nesne, sec(fiiller)];
       const uygun = Object.keys(KARAKTERLER).filter(k => k !== 'hayalci' || (BUYUK[nesne] && BUYUK[BENZER[nesne]]));
-      const secilen = karistir(uygun).slice(0, gun.yer + (gun.tur === 'fazla' ? 1 : 0));
+      const secilen = karistir(uygun).slice(0, gun.yer + (gun.fazla || 0));
       const ham = { ...ortak, bas, cozum: secilen.slice(0, gun.yer), fazla: secilen.slice(gun.yer) };
+      if (gun.kayip) ham.kayip = karistir(ham.cozum.map((_, s) => s)).slice(0, gun.kayip);
       if (gun.tur === 'kural') {
         const [a, b] = karistir(ham.cozum);
         ham.kosul = sec([{ tip: 'kus', a, b }, { tip: 'yan', a, b }, { tip: 'once', a, b },

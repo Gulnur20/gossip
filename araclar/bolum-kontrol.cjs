@@ -172,7 +172,7 @@ const dene = (sayi, ...cozum) => D.meydanKur({ bas: ['Ali', sayi, 'kedi', 'buldu
 sorun(![dene(5, 'cimri', 'comert'), dene(1, 'cimri', 'abartan', 'comert'), dene(9, 'tersci', 'dalgin', 'sagir')].every(Boolean), 'geçersiz bulmaca kurulabiliyor');
 
 // Günün dedikodusu: iki yıl boyunca her gün.
-let kod = '2028-12-31', enUzun = 0, farkli = new Set(), aralikDisi = 0;
+let kod = '2028-12-31', enUzun = 0, farkli = new Set(), gunTurleri = new Set(), aralikDisi = 0;
 for (let i = 0; i < 740; i++, kod = D.oncekiGun(kod)) {
   const t = performance.now();
   const b = D.gunluk(kod);
@@ -183,11 +183,13 @@ for (let i = 0; i < 740; i++, kod = D.oncekiGun(kod)) {
     const z = D.zorluk(b);
     ortakDenetim(b, z);
     if (z.bit < 1) aralikDisi++;
+    gunTurleri.add(b.tur);
     farkli.add(D.yazi(b.bas) + D.yazi(b.hedef) + b.kisiler);
   }
   sorun(i % 50 === 0 && JSON.stringify(b) !== JSON.stringify(D.gunluk(kod)), 'aynı gün farklı bulmaca verdi');
   if (hata > once) console.log(`      (gün: ${kod})`);
 }
+sorun(gunTurleri.size !== Object.keys(D.TURLER).length, 'günlük bulmacada eksik tür var');
 sorun(farkli.size < 735, 'günlük bulmacalar tekrar ediyor');
 sorun(aralikDisi, `${aralikDisi} günlük bulmaca fazla kolay`);
 
