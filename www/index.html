@@ -36,6 +36,12 @@ button:focus-visible{outline:3px solid var(--card);outline-offset:2px}
 @keyframes kar{from{transform:translateY(var(--ust))}to{transform:translateY(var(--alt))}}
 .apk{display:block;text-align:center;margin:24px 0 0;padding:12px;color:var(--card);font-weight:700}
 .pencere .apk{margin:0;color:inherit}
+.kurulum{background:var(--bg2);border-radius:18px;padding:14px 16px;margin:0 0 16px}
+.kurulum[hidden]{display:none}
+.kurulum p{margin:2px 0 0;color:var(--soft)}
+.kurulum>div{display:flex;gap:10px;margin-top:12px}
+.kurulum .btn{min-height:48px;font-size:18px}
+.kurulum .btn.ikinci{background:none;font-size:16px}
 .baslik{text-align:center;margin-top:-8px}
 .baslik h1{font-size:52px;color:var(--card);letter-spacing:.5px}
 .baslik p{margin:4px 0 0;color:var(--soft)}
@@ -233,6 +239,7 @@ textarea.giris{display:block;height:54px;resize:none}
 .btn.ana:active{transform:translateY(3px);box-shadow:0 2px 0 #b8362a}
 .btn.ana:disabled{background:#5a3f66;box-shadow:none;color:var(--soft);cursor:default}
 .btn.ikinci{background:var(--bg2);font-size:16px;padding:0 14px}
+.alt-bar .btn.ana{padding:0 8px}
 .btn.ikinci:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 
@@ -294,6 +301,11 @@ textarea.giris{display:block;height:54px;resize:none}
   </div>
   <button class="gunluk" id="gunluk"></button>
   <button class="btn ana devam" id="devam"></button>
+  <div class="kurulum" id="kurulum" hidden>
+    <b>Dedikodu'yu ana ekranına ekle</b>
+    <p>Tek dokunuşla, uygulama gibi açılsın.</p>
+    <div><button class="btn ikinci" id="kurulumKapat">Gerek yok</button><button class="btn ana" id="kurulumEkle">Ekle</button></div>
+  </div>
   <nav class="menu">
     <button id="meydanAc">Arkadaşına meydan oku</button>
     <button id="nasil">Nasıl oynanır?</button>
@@ -694,6 +706,7 @@ const siradakiBolum = () => D.BOLUMLER.findIndex((x, i) => !kayit.yildiz[x.id] &
 
 function anaCiz() {
   gunlukCiz();
+  kurulumCiz();
   const yildiz = kayit.yildiz;
   const siradaki = siradakiBolum();
   const basladi = Object.keys(yildiz).length > 0;
@@ -1375,8 +1388,41 @@ function baglantiAc() {
   if (ilkKez) nasilAc();
   return true;
 }
+// Ana ekrana ekleme önerisi. iPhone'da ana ekrandaki oyunun kaydı Safari'dekinden ayrıdır, yıldızlar taşınmaz;
+// bu yüzden orada baştan önerilir, ilerleyene hiç gösterilmez. Android'de kayıt ortak, oyunu seven oyuncuya önerilir.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const KURULUM_ESIK = 3;
+let kurulumIstegi = null;
+function kurulumCiz() {
+  const cozulen = Object.keys(kayit.yildiz).length + Object.keys(kayit.gunluk).length;
+  const kurulu = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  $('kurulum').hidden = !WEB || kurulu || !!kayit.kurulum || !(IOS ? cozulen < KURULUM_ESIK : kurulumIstegi && cozulen >= KURULUM_ESIK);
+}
+function kurulumBitir() { kayit.kurulum = true; kurulumIstegi = null; kaydet(); kurulumCiz(); }
+async function kurulumEkle() {
+  if (!IOS) {
+    const istek = kurulumIstegi;
+    kurulumBitir(); // tarayıcı aynı isteği ikinci kez göstermez
+    return void istek?.prompt().catch(() => {});
+  }
+  $('pencere').innerHTML = `<h2>Ana ekrana ekle</h2>
+    <ol class="adimlar">
+      <li>Tarayıcının <b>Paylaş</b> düğmesine dokun. Göremiyorsan önce <b>•••</b> menüsünü aç.</li>
+      <li>Listeyi kaydır, <b>Ana Ekrana Ekle</b>'yi seç.</li>
+      <li>Bundan sonra oyunu ana ekranındaki simgeden aç.</li>
+    </ol>
+    ${Object.keys(kayit.yildiz).length + Object.keys(kayit.gunluk).length ? '<p>Ana ekrandaki oyun baştan başlar, buradaki yıldızların taşınmaz.</p>' : ''}
+    <button class="btn ana" id="anladim">Anladım</button>`;
+  perdeAc();
+}
+
 if (WEB) {
   addEventListener('hashchange', baglantiAc);
+  // Bilgisayarda tarayıcının kendi yükleme düğmesi yeter.
+  if (matchMedia('(pointer: coarse)').matches) addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurulumIstegi = e; kurulumCiz(); });
+  addEventListener('appinstalled', kurulumBitir);
+  $('kurulumEkle').addEventListener('click', kurulumEkle);
+  $('kurulumKapat').addEventListener('click', kurulumBitir);
   $('apk').href = D.APK;
   $('apk').hidden = !/Android/i.test(navigator.userAgent);
   navigator.serviceWorker?.register('sw.js').catch(() => {}); // bir kez açılınca internetsiz de oynansın
