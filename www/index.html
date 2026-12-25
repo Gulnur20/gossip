@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dedikodu</title>
+<meta name="description" content="Kulaktan kulağa bulmaca oyunu. Kasabalıları doğru sıraya diz, laf Muhtar'a istediğin gibi ulaşsın.">
+<meta property="og:title" content="Dedikodu">
+<meta property="og:description" content="Kasabalıları doğru sıraya diz, laf Muhtar'a istediğin gibi ulaşsın.">
+<meta property="og:image" content="https://gulnur20.github.io/gossip/simge-512.png">
+<meta property="og:url" content="https://gulnur20.github.io/gossip/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simge-192.png">
+<link rel="apple-touch-icon" href="simge-180.png">
 <meta name="claude:search" content="Dedikodu, kulaktan kulağa oynanan bir sıralama bulmacası. Oyuncu kasabadaki tuhaf huylu insanları doğru sıraya dizer; her biri fısıldanan cümleyi kendi huyuna göre bozar ve son kişi hedef cümleyi duymalıdır. Mor bir akşam kasabası zemininde, çizilmiş karakter yüzleri ve konuşma balonlarıyla mobil oyun.">
 <meta name="theme-color" content="#2a1736">
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -23,6 +31,11 @@ button:focus-visible{outline:3px solid var(--card);outline-offset:2px}
 
 /* Ana ekran */
 .kasaba{display:block;width:100%;height:auto;margin:0 -16px;width:calc(100% + 32px)}
+.karli .baslik{margin-top:6px}
+.kar circle{animation:kar linear infinite}
+@keyframes kar{from{transform:translateY(var(--ust))}to{transform:translateY(var(--alt))}}
+.apk{display:block;text-align:center;margin:24px 0 0;padding:12px;color:var(--card);font-weight:700}
+.pencere .apk{margin:0;color:inherit}
 .baslik{text-align:center;margin-top:-8px}
 .baslik h1{font-size:52px;color:var(--card);letter-spacing:.5px}
 .baslik p{margin:4px 0 0;color:var(--soft)}
@@ -107,6 +120,9 @@ summary::-webkit-details-marker{display:none}
 .serit li{position:relative}
 .serit li:not(:last-child)::after{content:"";position:absolute;left:100%;top:50%;width:8px;border-top:3px dotted var(--soft)}
 .serit .yuz{width:100%;height:auto;aspect-ratio:1;padding:0}
+.serit .yer{touch-action:pan-y}
+.serit .suruklenen{position:relative;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.5);cursor:grabbing}
+.serit .birak{border-radius:50%;box-shadow:0 0 0 4px var(--card)}
 .yuz{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg2);overflow:hidden}
 .yuz svg{width:100%;height:100%}
 .yuz.bos{border:2px dashed var(--soft);background:none;font:800 18px "Baloo 2",sans-serif;color:var(--soft)}
@@ -270,6 +286,7 @@ textarea.giris{display:block;height:54px;resize:none}
     </g>
     <g fill="#2a1736"><circle cx="99" cy="120" r="2"/><circle cx="106" cy="120" r="2"/><circle cx="113" cy="120" r="2"/>
       <circle cx="238" cy="96" r="2"/><circle cx="245" cy="96" r="2"/><circle cx="252" cy="96" r="2"/></g>
+    <g class="kar" id="kar"></g>
   </svg>
   <div class="baslik">
     <h1>Dedikodu</h1>
@@ -284,6 +301,7 @@ textarea.giris{display:block;height:54px;resize:none}
     <button id="ayarlar">Ayarlar</button>
   </nav>
   <div id="siniflar"></div>
+  <a class="apk" id="apk" hidden>Android uygulamasını indir</a>
 </section>
 
 <section class="ekran" id="oyun">
@@ -544,13 +562,16 @@ async function hatirlatmaAyarla(acik) {
   return true;
 }
 
+// Tarayıcıda mı oynanıyor, telefon uygulamasında mı?
+const WEB = !window.Capacitor && !window.claude && /^https?:$/.test(location.protocol);
 function ayarlarAc() {
   $('pencere').innerHTML = `<h2>Ayarlar</h2>
     <label class="ayar"><span>Ses</span><input type="checkbox" role="switch" id="ayarSes" ${sesAcik() ? 'checked' : ''}></label>
     <label class="ayar"><span>Günlük hatırlatma<small>O gün çözdüysen gelmez.</small></span>
       <input type="checkbox" role="switch" id="ayarHatirlat" ${kayit.hatirlat ? 'checked' : ''} ${Bildirim ? '' : 'disabled'}></label>
     <label class="ayar" id="saatSatiri" ${kayit.hatirlat ? '' : 'hidden'}><span>Hatırlatma saati</span><input type="time" id="ayarSaat" value="${esc(kayit.saat || SAAT)}" required></label>
-    <p class="not" id="ayarNot" role="status">${Bildirim ? '' : 'Hatırlatma yalnızca telefon uygulamasında çalışır.'}</p>
+    <p class="not" id="ayarNot" role="status">${Bildirim ? '' : 'Hatırlatma yalnızca Android uygulamasında çalışır.'}</p>
+    ${WEB ? `<a class="apk" href="${D.APK}">Android uygulamasını indir</a>` : ''}
     <p class="not" id="surum"></p>
     <button class="btn ana" id="kapat">Tamam</button>`;
   perdeAc();
@@ -644,13 +665,26 @@ function yuzu(i) {
 const KILIT = '<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="8" width="14" height="10" rx="3" fill="currentColor"/></svg>';
 const yildizYazi = y => '★'.repeat(y) + '☆'.repeat(3 - y);
 
+// Yılbaşı haftasında çatılar beyazlar, kar yağar.
+function karCiz(var_) {
+  $('ana').classList.toggle('karli', var_);
+  if (!var_) { $('kar').innerHTML = ''; return; }
+  if ($('kar').innerHTML) return;
+  const taneler = Array.from({ length: 28 }, (_, i) => {
+    const x = (i * 149 + 11) % 400, y = (i * 61 + 7) % 165, sure = 7 + (i * 5) % 6;
+    return `<circle cx="${x}" cy="${y}" r="${1.2 + (i % 3) * 0.6}" style="--ust:${-y - 5}px;--alt:${175 - y}px;animation-duration:${sure}s;animation-delay:-${(i * 1.7) % sure}s"/>`;
+  }).join('');
+  $('kar').innerHTML = `<path d="M0 110l30-22 30 22M56 98l32-26 32 26M124 120l24-20 24 20M178 62l12-26 12 26M206 106l35-28 35 28M280 124l26-20 26 20M338 112l31-24 31 24" fill="none" stroke="#fff7e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M0 170v-7q50-9 100-2t110-1 100 0 90-1v11z" fill="#fff7e6"/><g fill="#fff">${taneler}</g>`;
+}
 function gunlukCiz() {
   const bugun = D.gunKodu(new Date());
   const y = kayit.gunluk[bugun] || 0;
   const n = D.seri(kayit.gunluk, bugun);
   const tarih = D.gunTarihi(bugun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-  const tur = D.TURLER[D.gunluk(bugun).tur].ad;
-  $('gunluk').innerHTML = `<b>Günün dedikodusu</b>
+  const g = D.gunluk(bugun), tur = D.TURLER[g.tur].ad;
+  karCiz(D.karVar(bugun));
+  $('gunluk').innerHTML = `<b>${esc(g.baslik)}</b>
     <span>${[tarih, tur].filter(Boolean).join(' · ')}</span>
     ${n > 1 ? `<span>${n} gün üst üste</span>` : ''}
     <strong>${y ? yildizYazi(y) : 'Oyna'}</strong>`;
@@ -692,7 +726,7 @@ function nasilAc() {
   $('pencere').innerHTML = `<h2>Nasıl oynanır?</h2>
     <ol class="adimlar">
       <li>Bir cümle kulaktan kulağa geçer. <b>Herkes onu kendi huyuna göre bozar.</b></li>
-      <li>Kişilere dokun, sıraya girsinler. Yeniden dokunursan çıkarlar.</li>
+      <li>Kişilere dokun, sıraya girsinler. Yeniden dokunursan çıkarlar. Üstteki yüzleri <b>sürükleyerek</b> yer değiştir.</li>
       <li>Sondaki Muhtar <b>hedef cümleyi</b> duyarsa kazanırsın.</li>
       <li>Kolay bölümlerde laf, sen dizdikçe adım adım görünür.</li>
       <li>Her bölümde <b>1 ipucu</b> hakkın var. Yerleştirdiği kişi kesin doğrudur.</li>
@@ -896,6 +930,7 @@ function goster(e) {
   if (e === 'ana') anaCiz();
   if (e === 'defter') defterCiz();
   if (e === 'oyun') sesDugmesi();
+  gecmisAyarla();
   scrollTo(0, 0);
 }
 
@@ -1014,7 +1049,7 @@ function sonuc(son) {
   const sure = Math.max(1, Math.floor(durum.sure / 1000));
   const tepki = kazandi ? [] : D.tepkiler(b, son, durum.deneme, D.defter(kayit.yildiz).filter(x => x.tanidik).map(x => x.k));
   const paylasimKur = yildiz => {
-    const baslik = durum.meydan ? 'Arkadaşımın bulmacası' : durum.gun ? `Günün dedikodusu, ${D.gunTarihi(durum.gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : `Bölüm ${b.no}: ${b.baslik}`;
+    const baslik = durum.meydan ? 'Arkadaşımın bulmacası' : durum.gun ? `${b.baslik}, ${D.gunTarihi(durum.gun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : `Bölüm ${b.no}: ${b.baslik}`;
     paylasim = D.paylasimMetni(b, baslik, { adimlar: sonAdimlar, kazandi, yildiz, deneme: durum.deneme, yardim: durum.yardim, sure, tepki });
   };
   if (kazandi) {
@@ -1069,9 +1104,10 @@ function sonuc(son) {
 
 function perdeAc() {
   $('perde').classList.add('acik');
+  gecmisAyarla();
   ($('pencere').querySelector('.btn.ana') || $('pencere').querySelector('.btn')).focus();
 }
-function perdeKapat() { $('perde').classList.remove('acik'); }
+function perdeKapat() { $('perde').classList.remove('acik'); gecmisAyarla(); }
 function tekrarKur() { perdeKapat(); oyunCiz(); scrollTo(0, 0); }
 
 // ---------- Arkadaşına meydan okuma ----------
@@ -1200,9 +1236,67 @@ $('kisiler').addEventListener('click', e => {
   oyunCiz();
   $('kisiler').querySelector(`${a ? `[data-a="${a}"]` : '.kisi'}[data-i="${i}"]`)?.focus({ preventScroll: true });
 });
+// Şeritte bir yüzü başka yere taşır; orası doluysa iki kişi yer değiştirir.
+function tasi(s, h) {
+  for (const x of [s, h]) {
+    if (durum.kilit?.s === x) { kilitUyar(); return false; }
+    if (durum.sira[x] !== null && belliMi(durum.sira[x])) { belliUyar(durum.sira[x]); return false; }
+  }
+  [durum.sira[s], durum.sira[h]] = [durum.sira[h], durum.sira[s]];
+  cal('tik');
+  navigator.vibrate?.(10);
+  oyunCiz(h);
+  return true;
+}
+let surukle = null, surukledi = false;
+const birakilan = e => [...$('serit').children].slice(0, b.yer).findIndex(li => {
+  const r = li.getBoundingClientRect();
+  return e.clientX >= r.left - 4 && e.clientX < r.right + 4 && e.clientY > r.top - 50 && e.clientY < r.bottom + 60;
+});
+function surukleBitir() {
+  surukle.t.classList.remove('suruklenen');
+  surukle.t.style.transform = '';
+  $('serit').querySelector('.birak')?.classList.remove('birak');
+  surukle = null;
+}
+$('serit').addEventListener('pointerdown', e => {
+  const t = e.target.closest('.yer');
+  if (t && !oynuyor && !e.button && !surukle) surukle = { t, s: +t.dataset.s, id: e.pointerId, x: e.clientX, y: e.clientY, aktif: false };
+});
+$('serit').addEventListener('pointermove', e => {
+  if (surukle?.id !== e.pointerId) return;
+  const { t, s, x, y } = surukle, dx = e.clientX - x, dy = e.clientY - y;
+  if (!surukle.aktif) {
+    if (Math.hypot(dx, dy) < 8) return;
+    surukle.aktif = true;
+    t.setPointerCapture(e.pointerId);
+    t.classList.remove('vurgu');
+    t.classList.add('suruklenen');
+  }
+  t.style.transform = `translate(${dx}px,${dy}px) scale(1.12)`;
+  const h = birakilan(e);
+  [...$('serit').children].forEach((li, i) => li.classList.toggle('birak', i === h && h !== s));
+});
+$('serit').addEventListener('pointerup', e => {
+  if (surukle?.id !== e.pointerId) return;
+  const { s, aktif } = surukle, h = birakilan(e);
+  surukleBitir();
+  if (!aktif) return; // dokunuş: click halleder
+  surukledi = true;
+  setTimeout(() => { surukledi = false; });
+  if (h >= 0 && h !== s && durum.sira[s] !== null) tasi(s, h);
+});
+$('serit').addEventListener('pointercancel', e => { if (surukle?.id === e.pointerId) surukleBitir(); });
+$('serit').addEventListener('keydown', e => {
+  const t = e.target.closest('.yer'), yon = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!t || !yon || oynuyor) return;
+  const h = +t.dataset.s + yon;
+  e.preventDefault();
+  if (h >= 0 && h < b.yer && tasi(+t.dataset.s, h)) $('serit').querySelector(`[data-s="${h}"]`).focus();
+});
 $('serit').addEventListener('click', e => {
   const t = e.target.closest('.yer');
-  if (!t || oynuyor) return;
+  if (!t || oynuyor || surukledi) return;
   if (durum.kilit?.s === +t.dataset.s) return kilitUyar();
   if (belliMi(durum.sira[+t.dataset.s])) return belliUyar(durum.sira[+t.dataset.s]);
   durum.sira[+t.dataset.s] = null;
@@ -1220,7 +1314,11 @@ $('geri').addEventListener('click', () => { if (!oynuyor) oyundanCik(); });
 $('pencere').addEventListener('click', e => {
   const id = e.target.closest('button')?.id;
   if (!id) return;
-  if (id === 'tekrar') return tekrarKur();
+  if (id === 'tekrar') {
+    tekrarKur();
+    if (!tersMi() && !kayit.surukleme) { kayit.surukleme = true; kaydet(); bildir('Üstteki yüzleri sürükleyerek yer değiştirebilirsin.'); }
+    return;
+  }
   if (id === 'paylas') return void paylas();
   if (id === 'hatirlat') {
     e.target.disabled = true;
@@ -1241,18 +1339,54 @@ new IntersectionObserver(([x]) => $('yapis').classList.toggle('kaydi', x.interse
   { threshold: [0, 0.75] })
   .observe(document.querySelector('.kart.hedef'));
 
-// Android geri tuşu: önce pencereyi kapat, sonra menüye dön, en son uygulamadan çık.
-window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
+// Geri tuşu: önce pencereyi kapat, sonra menüye dön, en son uygulamadan çık.
+window.Capacitor?.Plugins?.App?.addListener('backButton', () => { if (icerde()) geriTusu(); else window.Capacitor.Plugins.App.exitApp(); });
+function geriTusu() {
   if ($('perde').classList.contains('acik')) { if (durum.ekran === 'oyun') tekrarKur(); else perdeKapat(); }
   else if (durum.ekran === 'oyun') { if (!oynuyor) oyundanCik(); }
   else if (durum.ekran !== 'ana') goster('ana');
-  else window.Capacitor.Plugins.App.exitApp();
+}
+// Tarayıcının geri tuşu da aynı işi görsün: ana ekrandan içeri girince geçmişe tek bir adım eklenir.
+function icerde() { return durum.ekran !== 'ana' || $('perde').classList.contains('acik'); }
+let geriAliniyor = false;
+function gecmisAyarla() {
+  if (!WEB || geriAliniyor) return;
+  const adim = !!history.state?.icerde;
+  if (icerde() && !adim) history.pushState({ icerde: true }, '');
+  else if (!icerde() && adim) { geriAliniyor = true; history.back(); }
+}
+if (WEB) addEventListener('popstate', () => {
+  if (geriAliniyor) geriAliniyor = false;
+  else if (!history.state?.icerde && icerde()) geriTusu();
+  gecmisAyarla();
 });
+
+// ---------- Tarayıcı sürümü ----------
+// Arkadaştan gelen bağlantı: …/gossip/#kod=XXXX-XXXX-XXX
+function baglantiAc() {
+  const kod = WEB && location.hash.match(/^#kod=(.+)$/)?.[1];
+  if (!kod || oynuyor) return false;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const gelen = D.meydanAc(kod);
+  if (!gelen) { goster('ana'); bildir('Bağlantıdaki bulmaca açılmadı. Eksik kopyalanmış olabilir.'); return true; }
+  const ilkKez = !Object.keys(kayit.yildiz).length && !Object.keys(kayit.meydan || {}).length;
+  perdeKapat();
+  meydanOyna(gelen.b);
+  if (ilkKez) nasilAc();
+  return true;
+}
+if (WEB) {
+  addEventListener('hashchange', baglantiAc);
+  $('apk').href = D.APK;
+  $('apk').hidden = !/Android/i.test(navigator.userAgent);
+  navigator.serviceWorker?.register('sw.js').catch(() => {}); // bir kez açılınca internetsiz de oynansın
+}
 
 // ---------- Başlat ----------
 function baslat(veri) {
   if (veri && veri.kayit) { kayit = D.kayitYukselt(veri.kayit); kaydet(); }
   if (kayit.hatirlat) hatirlatmaKur();
+  if (baglantiAc()) return;
   const d = veri && veri.durum;
   const gelen = d && d.ekran === 'oyun' && d.meydan && D.meydanAc(d.meydan);
   if (gelen) meydanOyna(gelen.b, d);

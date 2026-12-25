@@ -193,6 +193,15 @@ sorun(gunTurleri.size !== Object.keys(D.TURLER).length, 'günlük bulmacada eksi
 sorun(farkli.size < 735, 'günlük bulmacalar tekrar ediyor');
 sorun(aralikDisi, `${aralikDisi} günlük bulmaca fazla kolay`);
 
+// Yılbaşı: iki gün de her yıl kendi hikâyesiyle gelmeli, kar yalnızca o hafta yağmalı.
+for (let yil = 2026; yil < 2046; yil++) for (const [kod, baslik] of [[`${yil}-12-31`, 'Yılbaşı gecesi'], [`${yil + 1}-01-01`, 'Yılın ilk dedikodusu']]) {
+  const b = D.gunluk(kod);
+  sorun(b.baslik !== baslik || !b.hikaye || !b.son || !b.bas, `${kod}: yılbaşı bulmacası bozuk`);
+  if (b.bas) ortakDenetim(b, D.zorluk(b));
+}
+sorun(['2026-12-24', '2027-01-03', '2027-06-15'].some(D.karVar) || !['2026-12-25', '2026-12-31', '2027-01-02'].every(D.karVar), 'kar yanlış günde yağıyor');
+sorun(D.gunluk('2026-12-30').baslik !== 'Günün dedikodusu', 'sıradan gün yılbaşı sanılıyor');
+
 console.log(`${idler.length} bölüm (${Object.entries(turler).map(([t, n]) => `${t} ${n}`).join(', ')}), ${kullanilan.size} karakter, ortalama zorluk: ${ort.map(o => o.toFixed(1)).join(' < ')}`);
 console.log(`${meydan} meydan okuma kodu gidip geldi, yanlış yazılan ${bozuk} kodun ${kacan} tanesi fark edilmedi`);
 console.log(`740 günlük bulmaca, ${farkli.size} farklı, en uzun üretim ${enUzun.toFixed(0)} ms`);

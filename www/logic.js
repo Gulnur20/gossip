@@ -818,6 +818,34 @@
     'Olay yerinde simitçi tezgâh açtı.', 'Komşu ilçe de duymuş.', 'Kedi yorum yapmadı.',
   ];
 
+  // Yılbaşı gecesi ve yılın ilk günü kendi hikâyeleriyle gelir; hikâye bulmacanın nesnesine göre seçilir.
+  const YILBASI = {
+    '12-31': {
+      baslik: 'Yılbaşı gecesi',
+      hikayeler: {
+        kutu: 'Geri sayıma az kaldı. Herkes hediye kutularını konuşuyor, kimse saate bakmıyor.',
+        balon: 'Meydan yılbaşı için süsleniyor. Balon meselesi gece yarısını bekleyemedi.',
+        tavuk: 'Yılbaşı sofraları kuruldu. Tavuk lafı bir evden ötekine çoktan sıçradı.',
+        kek: 'Yılbaşı kekinin kokusundan önce lafı yayıldı.',
+        torba: 'Tombala başlayacaktı, torba lafı çıkınca herkes kartını bıraktı.',
+      },
+      sonlar: ['Muhtar geri sayıma ondan değil yediden başladı.', 'Saat on iki oldu, konuşmaktan kimse fark etmedi.', 'Bütün kasaba yeni yıla aynı lafla girdi.'],
+    },
+    '01-01': {
+      baslik: 'Yılın ilk dedikodusu',
+      hikayeler: {
+        kutu: 'Yeni yılın ilk sabahı. Hediye kutuları açıldı, ağızlar kapanmadı.',
+        davul: 'Gece yarısı çalan davul hâlâ konuşuluyor. Yılın ilk lafı da ondan çıktı.',
+        çorba: 'Yılın ilk sabahı herkes çorba içmeye indi. Laf da kâseyle geldi.',
+        elma: 'Muhtar yeni yılda dedikoduyu yasakladı. Yasak, elma lafı çıkana kadar sürdü.',
+        simit: 'Yılın ilk simitleri tezgâha çıkmadan haberi çıktı.',
+      },
+      sonlar: ['Yılın ilk yalanlaması öğleden sonra geldi.', 'Herkes "bu yıl dedikodu yok" dedi. Akşama kadar dayandılar.', 'Muhtar yeni takvimi ters astı, ilanı yine de okudu.'],
+    },
+  };
+  // Ana ekrana kar yağan günler: 25 Aralık - 2 Ocak
+  const karVar = kod => kod.slice(5) >= '12-25' || kod.slice(5) <= '01-02';
+
   const ikiHane = n => String(n).padStart(2, '0');
   const gunKodu = t => `${t.getFullYear()}-${ikiHane(t.getMonth() + 1)}-${ikiHane(t.getDate())}`;
   const gunTarihi = kod => { const [y, a, g] = kod.split('-').map(Number); return new Date(y, a - 1, g, 12); };
@@ -848,13 +876,17 @@
     const ortak = {
       id: kod, tur: gun.tur, baslik: 'Günün dedikodusu', hikaye: sec(GUNLUK_HIKAYELER), son: sec(GUNLUK_SONLAR),
     };
+    const ozel = YILBASI[kod.slice(5)];
+    if (ozel) Object.assign(ortak, { baslik: ozel.baslik, son: sec(ozel.sonlar) });
+    const konular = ozel ? GUNLUK_KONULAR.filter(([n]) => ozel.hikayeler[n]) : GUNLUK_KONULAR;
     let yedek = null, yedekBit = -1;
     for (let deneme = 0; deneme < 400; deneme++) {
-      const [nesne, fiiller] = sec(GUNLUK_KONULAR);
+      const [nesne, fiiller] = sec(konular);
       const bas = [sec(adlar), 2 + Math.floor(r() * 28), nesne, sec(fiiller)];
       const uygun = Object.keys(KARAKTERLER).filter(k => k !== 'hayalci' || (BUYUK[nesne] && BUYUK[BENZER[nesne]]));
       const secilen = karistir(uygun).slice(0, gun.yer + (gun.fazla || 0));
       const ham = { ...ortak, bas, cozum: secilen.slice(0, gun.yer), fazla: secilen.slice(gun.yer) };
+      if (ozel) ham.hikaye = ozel.hikayeler[nesne];
       if (gun.kayip) ham.kayip = karistir(ham.cozum.map((_, s) => s)).slice(0, gun.kayip);
       if (gun.tur === 'kural') {
         const [a, b] = karistir(ham.cozum);
@@ -949,7 +981,10 @@
   }
   const meydanMetni = (b, bit) => ['Dedikodu · Sana meydan okuyorum!', '', `Fısıldanan: "${yazi(b.bas)}"`, `Muhtarın duyduğu: "${yazi(b.hedef)}"`,
     `Arada ${b.yer} kişi var. Kimler, hangi sırayla? (${meydanZorluk(bit)})`, '', `Kod: ${b.id}`,
-    'Bu mesajı kopyala, oyunda "Meydan oku"ya yapıştır.', '', `Oyun: ${APK}`].join('\n');
+    `Dokun, hemen oyna: ${meydanBaglantisi(b)}`, '', 'Uygulamada açmak için bu mesajı kopyala, "Meydan oku"ya yapıştır.'].join('\n');
+  // Kod adresin # kısmında: siteye gönderilmez, yalnızca oyun okur.
+  const SITE = 'https://gulnur20.github.io/gossip/';
+  const meydanBaglantisi = b => `${SITE}#kod=${b.id}`;
   const APK = 'https://github.com/Gulnur20/gossip/raw/main/indir/Dedikodu.apk';
 
   // Önümüzdeki yedi günün hatırlatmaları; geçmiş saatler ve çözülmüş günler atlanır.
@@ -1071,7 +1106,7 @@
       ...(b.tur === 'ters'
         ? [`Muhtar ${son} diye ilan etti.`, 'İlk fısıldanan neydi?']
         : [`Fısıldanan: "${yazi(b.bas)}"`, `Muhtarın duyduğu: ${son}`, `Arada ${b.yer} kişi vardı.`]),
-      '', `${nasil}. Sen de dene!`, ...(b.meydan ? [`Kod: ${b.id}`] : [])].join('\n');
+      '', `${nasil}. Sen de dene!`, b.meydan ? meydanBaglantisi(b) : SITE].join('\n');
   }
 
   // Kasaba defteri: çözülen bölümlerde geçen herkes tanıdıktır. Tanışma sırasıyla döner.
@@ -1097,7 +1132,7 @@
   const api = {
     KARAKTERLER, SINIFLAR, GEREKEN, BOLUMLER, ZIT, OLUMSUZ, BENZER, BUYUK, ADLAR,
     TURLER, turEtiketi, kuralMetni, fisilda, araSonucVar, araSonuc, tepkiler, soru, ACIK_BOLUM, kur, bolum, yazi, esit, cumle, kosulMetni, kosulBozuk, siralamalar, siralar, yerlestir, zorluk,
-    KOD_ADLAR, KOD_NESNELER, KOD_FIILLER, KOD_KISILER, MEYDAN_KISI, MEYDAN_SAYI, meydanFiiller, meydanKisiler, meydanKur, meydanZorluk, kodCoz, meydanAc, meydanMetni,
+    KOD_ADLAR, KOD_NESNELER, KOD_FIILLER, KOD_KISILER, MEYDAN_KISI, MEYDAN_SAYI, meydanFiiller, meydanKisiler, meydanKur, meydanZorluk, kodCoz, meydanAc, meydanMetni, SITE, APK, karVar,
     gunKodu, gunTarihi, oncekiGun, gunluk, seri, hatirlatmalar, defter, sureYazi, paylasimMetni, sinifBolumleri, cozulen, sinifAcik, bolumAcik, kayitYukselt,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
