@@ -25,6 +25,7 @@ Android 8.0 veya üstü gerekir. Telefon ilk kurulumda bilinmeyen kaynaklardan y
 - Takılınca atlayabilmen için her sınıfta sıradaki 3 bölüm açık
 - Sıradaki yüzleri sürükleyerek yer değiştirme
 - Yarım bıraktığın bölüm kaldığın gibi bekler
+- İlerlemeni bir bağlantıyla başka cihaza taşı
 - Yılbaşına özel iki bulmaca
 - İnternetsiz oynanır
 

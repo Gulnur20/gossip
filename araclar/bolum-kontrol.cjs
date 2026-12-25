@@ -202,6 +202,30 @@ for (let yil = 2026; yil < 2046; yil++) for (const [kod, baslik] of [[`${yil}-12
 sorun(['2026-12-24', '2027-01-03', '2027-06-15'].some(D.karVar) || !['2026-12-25', '2026-12-31', '2027-01-02'].every(D.karVar), 'kar yanlış günde yağıyor');
 sorun(D.gunluk('2026-12-30').baslik !== 'Günün dedikodusu', 'sıradan gün yılbaşı sanılıyor');
 
+// İlerleme taşıma: kod gidip gelmeli, bozulan kod reddedilmeli, birleştirme hiçbir şeyi ezmemeli.
+{
+  const ayni = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+  sorun(new Set(D.BOLUMLER.map(b => D.bolumOzeti(b.id))).size !== D.BOLUMLER.length, 'iki bölümün taşıma özeti aynı');
+  const bugun = '2027-12-31';
+  let uzun = 0;
+  for (let n = 0; n <= 100; n++) {
+    const k = { yildiz: {}, gunluk: {}, sure: {} };
+    D.BOLUMLER.slice(0, n).forEach(({ id }, i) => { k.yildiz[id] = 1 + (i + n) % 3; if (i % 4) k.sure[id] = 1 + i * 97; });
+    for (let g = 0; g < n * 3; g++) if ((g * 7 + n) % 5) k.gunluk[D.gunKodu(new Date(2026, 11, 20 + g, 12))] = 1 + g % 3;
+    const kod = D.kayitKodla(k, bugun), gelen = D.kayitCoz(D.kayitMetni(k, bugun));
+    uzun = Math.max(uzun, kod.length);
+    if (!n) { sorun(gelen !== null, 'boş ilerleme taşınıyor'); continue; }
+    sorun(!gelen || !['yildiz', 'gunluk', 'sure'].every(a => ayni(k[a], gelen[a])), `${n} bölümlük ilerleme taşınırken değişti`);
+    sorun(!D.kayitCoz(kod), 'yalnız kod açılmıyor');
+    for (const bozuk of [kod.slice(0, -1), kod.slice(0, -9), kod.slice(0, 9) + (kod[9] === 'A' ? 'B' : 'A') + kod.slice(10)]) sorun(D.kayitCoz(bozuk), `${n} bölümlük bozuk taşıma kodu açıldı`);
+  }
+  const a = { yildiz: { kedi: 3, elma: 1 }, gunluk: { '2026-12-25': 1 }, sure: { kedi: 40, elma: 9 }, ses: false };
+  const b = D.kayitBirlestir(a, { yildiz: { kedi: 1, elma: 2, simit: 3 }, gunluk: { '2026-12-25': 3, '2026-12-24': 2 }, sure: { kedi: 20, simit: 5 } });
+  sorun(!ayni(b.yildiz, { kedi: 3, elma: 2, simit: 3 }) || !ayni(b.gunluk, { '2026-12-25': 3, '2026-12-24': 2 }) || !ayni(b.sure, { kedi: 20, elma: 9, simit: 5 }) || b.ses !== false, 'ilerleme birleştirme bozuk');
+  sorun(D.kayitCoz(D.kayitKodla({ yildiz: { kedi: 1 }, gunluk: { '2050-01-01': 3 } }, bugun))?.gunluk['2050-01-01'], 'gelecek gün taşınıyor');
+  console.log(`100 ilerleme bağlantısı gidip geldi, en uzun kod ${uzun} harf`);
+}
+
 console.log(`${idler.length} bölüm (${Object.entries(turler).map(([t, n]) => `${t} ${n}`).join(', ')}), ${kullanilan.size} karakter, ortalama zorluk: ${ort.map(o => o.toFixed(1)).join(' < ')}`);
 console.log(`${meydan} meydan okuma kodu gidip geldi, yanlış yazılan ${bozuk} kodun ${kacan} tanesi fark edilmedi`);
 console.log(`740 günlük bulmaca, ${farkli.size} farklı, en uzun üretim ${enUzun.toFixed(0)} ms`);

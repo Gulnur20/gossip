@@ -1129,11 +1129,76 @@
     return { ...kayit, yildiz, gunluk: { ...(kayit && kayit.gunluk) } };
   }
 
+  // ---------- İlerlemeyi taşıma ----------
+  // Yıldızlar, en iyi süreler ve günlük seri tek bir bağlantıya sığar. Bölümler sırayla değil kimliğinin özetiyle
+  // yazılır: bölüm sırası değişse de, iki cihazdaki sürüm farklı olsa da yıldız doğru bölüme gider.
+  // Biçim: "1" + bölüm sayısı + bölümler + (ilk gün + günler) + sağlama + "S". Sondaki harf bağlantının kesilmediğini gösterir.
+  const T64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const yaz64 = (n, hane) => Array.from({ length: hane }, (_, i) => T64[Math.floor(n / 64 ** (hane - 1 - i)) % 64]).join('');
+  const oku64 = s => [...s].reduce((n, h) => n * 64 + T64.indexOf(h), 0);
+  const ozet64 = (s, hane) => {
+    let h = 0x811c9dc5;
+    for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+    return yaz64((h ^ (h >>> 15)) >>> 0, hane);
+  };
+  const bolumOzeti = id => ozet64(id, 3);
+  const GUN_MS = 864e5, ILK_GUN = Date.UTC(2026, 0, 1) / GUN_MS;
+  const gunNo = kod => { const [y, a, g] = kod.split('-').map(Number); return Date.UTC(y, a - 1, g) / GUN_MS - ILK_GUN; };
+  const noGun = no => new Date((no + ILK_GUN) * GUN_MS).toISOString().slice(0, 10);
+
+  function kayitKodla(kayit, bugun) {
+    const bolumler = BOLUMLER.filter(x => kayit.yildiz[x.id]).map(({ id }) =>
+      bolumOzeti(id) + yaz64(Math.min(3, kayit.yildiz[id]) * 65536 + Math.min(65535, Math.floor(kayit.sure?.[id] || 0)), 3));
+    let govde = `1${yaz64(bolumler.length, 2)}${bolumler.join('')}`;
+    // Saati yanlış bir telefondan kalan gelecek günler taşınmaz.
+    const gunler = Object.entries(kayit.gunluk).filter(([k, y]) => y && /^\d{4}-\d\d-\d\d$/.test(k) && gunNo(k) >= 0 && k <= bugun);
+    if (gunler.length) {
+      const ilk = Math.min(...gunler.map(([k]) => gunNo(k))), dizi = [];
+      for (const [k, y] of gunler) dizi[gunNo(k) - ilk] = Math.min(3, y);
+      govde += yaz64(ilk, 3);
+      for (let i = 0; i < dizi.length; i += 3) govde += T64[(dizi[i] || 0) * 16 + (dizi[i + 1] || 0) * 4 + (dizi[i + 2] || 0)];
+    }
+    return `${govde}${ozet64(govde, 4)}S`;
+  }
+  // Bağlantıyı, bütün mesajı ya da yalnız kodu kabul eder; bozuk ya da boşsa null.
+  function kayitCoz(metin) {
+    const kod = /#kayit=([\w-]+)/.exec(metin)?.[1] ?? String(metin).trim();
+    if (!/^1[\w-]{6,}S$/.test(kod)) return null;
+    const govde = kod.slice(0, -5);
+    if (ozet64(govde, 4) !== kod.slice(-5, -1)) return null;
+    const son = 3 + oku64(govde.slice(1, 3)) * 6, kimlikler = Object.fromEntries(BOLUMLER.map(({ id }) => [bolumOzeti(id), id]));
+    const gelen = { yildiz: {}, gunluk: {}, sure: {} };
+    for (let i = 3; i < son; i += 6) {
+      const id = kimlikler[govde.slice(i, i + 3)], n = oku64(govde.slice(i + 3, i + 6));
+      if (!id || n < 65536) continue;
+      gelen.yildiz[id] = Math.floor(n / 65536);
+      if (n % 65536) gelen.sure[id] = n % 65536;
+    }
+    const ilk = oku64(govde.slice(son, son + 3));
+    [...govde.slice(son + 3)].forEach((h, i) => [16, 4, 1].forEach((b, j) => {
+      const y = Math.floor(T64.indexOf(h) / b) % 4;
+      if (y) gelen.gunluk[noGun(ilk + i * 3 + j)] = y;
+    }));
+    return Object.keys(gelen.yildiz).length || Object.keys(gelen.gunluk).length ? gelen : null;
+  }
+  // Hiçbir şey ezilmez: yüksek yıldız ve kısa süre kalır.
+  function kayitBirlestir(kayit, gelen) {
+    const sec = (a = {}, b = {}, f) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, a[k] && b[k] ? f(a[k], b[k]) : a[k] || b[k]]));
+    return { ...kayit, yildiz: sec(kayit.yildiz, gelen.yildiz, Math.max), gunluk: sec(kayit.gunluk, gelen.gunluk, Math.max), sure: sec(kayit.sure, gelen.sure, Math.min) };
+  }
+  const kayitOzeti = k => {
+    const n = Object.keys(k.yildiz).length, g = Object.keys(k.gunluk).length;
+    return [n && `${n} bölüm`, g && `${g} günlük bulmaca`].filter(Boolean).join(' ve ');
+  };
+  const kayitMetni = (kayit, bugun) => [`Dedikodu ilerlemem: ${kayitOzeti(kayit)}`, '', `Tarayıcıda açmak için dokun: ${SITE}#kayit=${kayitKodla(kayit, bugun)}`, '',
+    'Uygulamaya taşımak için bu mesajı kopyala, Ayarlar\'daki "İlerlememi taşı"ya yapıştır.'].join('\n');
+
   const api = {
     KARAKTERLER, SINIFLAR, GEREKEN, BOLUMLER, ZIT, OLUMSUZ, BENZER, BUYUK, ADLAR,
     TURLER, turEtiketi, kuralMetni, fisilda, araSonucVar, araSonuc, tepkiler, soru, ACIK_BOLUM, kur, bolum, yazi, esit, cumle, kosulMetni, kosulBozuk, siralamalar, siralar, yerlestir, zorluk,
     KOD_ADLAR, KOD_NESNELER, KOD_FIILLER, KOD_KISILER, MEYDAN_KISI, MEYDAN_SAYI, meydanFiiller, meydanKisiler, meydanKur, meydanZorluk, kodCoz, meydanAc, meydanMetni, SITE, APK, karVar,
     gunKodu, gunTarihi, oncekiGun, gunluk, seri, hatirlatmalar, defter, sureYazi, paylasimMetni, sinifBolumleri, cozulen, sinifAcik, bolumAcik, kayitYukselt,
+    bolumOzeti, kayitKodla, kayitCoz, kayitBirlestir, kayitOzeti, kayitMetni,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Dedikodu = api;
